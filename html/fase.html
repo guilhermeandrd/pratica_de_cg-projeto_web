@@ -1,64 +1,62 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CG Game</title>
-    <link rel="stylesheet" href="../css/fases.css">
-
+    <title>Redirecionando - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
 </head>
-<body >
-    <div id="navBar">        
+<body>
+    <nav id="navBar">
+        <h1>Move-on</h1>
         <div id="navLinks">
-            <a href="https://ko-fi.com/moveonapoie" target="_blank" title="Apoie o projeto">Doe um café ☕</a>
-            <a href="ajuda.html" id="helpBtn" title="Como jogar?">Ajuda ❓</a>
-            <a href="https://github.com/guilhermeandrd/pratica_de_cg-projeto_web" target="_blank" title="Veja o código fonte">GitHub 👾</a>
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="config.html" title="Configuração">Config ⚙️</a>
+            <a href="ajuda.html" title="Como jogar">Ajuda ❓</a>
         </div>
-    </div>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
 
-    <div id="levelControl">
-        <div id="containerDrop">
-            <div class="dropdown">
-                <button class="dropbtn"> Fases ▾ </button>
-                <div class="dropdown-content">
-                    <a href="">Fase 1</a>
-                    <a href="">Fase 2</a>
-                    <a href="">Fase 3</a>
-                </div>
-            </div>
+    <main style="text-align: center; padding: var(--gapLg) var(--gapMd);">
+        <div class="card" style="max-width: 400px; margin: 0 auto;">
+            <div style="font-size: 4rem; margin-bottom: var(--gapLg);">🔄</div>
+            <h2 style="margin-bottom: var(--gapMd);">Redirecionando...</h2>
+            <p style="color: var(--textMedium); margin-bottom: var(--gapLg);">
+                O modo "Fases" foi substituído pelo novo sistema de <strong>Questões Infinitas</strong>.
+            </p>
+            <p style="color: var(--textMedium); font-size: 0.85rem; margin-bottom: var(--gapLg);">
+                Configure sua sessão personalizada com assuntos, modo de jogo e critério de parada.
+            </p>
+            <a href="config.html" class="btn btn-primary btn-lg btn-block" id="redirectBtn">
+                Ir para Configuração ⚙️
+            </a>
+            <p style="margin-top: var(--gapLg); font-size: 0.75rem; color: var(--textMedium);">
+                Redirecionamento automático em <span id="countdown">3</span>s...
+            </p>
         </div>
+    </main>
 
-        <div id="trys">
-            <h2>
-                Tentativas: 0
-            </h2>
-        </div>
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
 
-    </div>
-    
-    <div id="cartesianPlane">
-        <div class="rectangle" id="obj"></div>
-        <div class="rectangle" id="transObj"></div>
-    </div>
-    
+    <script>
+        // Redirecionar automaticamente
+        let count = 3;
+        const countdownEl = document.getElementById('countdown');
+        const interval = setInterval(() => {
+            count--;
+            if (countdownEl) countdownEl.textContent = count;
+            if (count <= 0) {
+                clearInterval(interval);
+                window.location.href = 'config.html';
+            }
+        }, 1000);
 
-    <div id="responseContainment">
-        <div id="responseField">
-            <textarea id="response" placeholder="Insira aqui a resposta..."></textarea>
-        </div>
-
-        <button id="buttonVerify">Verificar</button>
-    </div>
-
-    <div id="customModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h2 id="modalTitle">Título</h2>
-            <p id="modalMessage">Mensagem do modal</p>
-            <button id="modalBtn">Continuar</button>
-        </div>
-    </div>
-    
-    <script src="../js/script.js"></script>
+        // Hamburger
+        document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+    </script>
 </body>
 </html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuração - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <nav id="navBar">
+        <h1>Move-on</h1>
+        <div id="navLinks">
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="ajuda.html" title="Como jogar">Ajuda ❓</a>
+            <a href="https://github.com/guilhermeandrd/pratica_de_cg-projeto_web" target="_blank" title="Código fonte">GitHub 👾</a>
+        </div>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
+
+    <main>
+        <header class="page-header">
+            <h1 class="page-title">Configuração</h1>
+            <p class="page-subtitle">Personalize sua sessão de estudos. Escolha os assuntos e quando quer parar.</p>
+        </header>
+
+        <form id="configForm" class="card" novalidate>
+            <!-- SEÇÃO 1: ASSUNTOS -->
+            <section class="form-section">
+                <header class="card-header">
+                    <h2 class="card-title">📚 Assuntos</h2>
+                    <span class="card-icon" id="toggleTopics" aria-expanded="true" tabindex="0" role="button">▼</span>
+                </header>
+                <div class="form-section-content">
+                    <p style="margin-bottom: var(--gapMd); color: var(--textMedium); font-size: 0.85rem;">Selecione um ou mais tópicos. Questões serão sorteadas entre os marcados. Cada tópico define seu tipo de tela (animada ou estática).</p>
+                    <div class="topics-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gapMd);">
+                        <!-- TRANSFORMAÇÕES 2D (Tela Animada) -->
+                        <fieldset style="border: 2px solid var(--usualRed); border-radius: var(--radiusMd); padding: var(--gapMd);">
+                            <legend style="font-weight: bold; color: var(--usualRed); padding: 0 var(--gapSm); font-size: 0.85rem;">🎬 Transformações 2D (Plano Animado)</legend>
+                            <div style="display: flex; flex-direction: column; gap: var(--gapSm);">
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="translate" checked>
+                                    <span class="form-check-label"><strong>Translação 2D</strong><br><small>translate(tx, ty) — %, px</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="rotate" checked>
+                                    <span class="form-check-label"><strong>Rotação 2D</strong><br><small>rotate(deg) — graus</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="scale" checked>
+                                    <span class="form-check-label"><strong>Escala 2D</strong><br><small>scale(sx, sy) — fatores</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="shear">
+                                    <span class="form-check-label"><strong>Cisalhamento (Shear)</strong><br><small>shearX, shearY</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="compose" checked>
+                                    <span class="form-check-label"><strong>Composição (ordem importa)</strong><br><small>T × R × S — OpenGL/matriz</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- MATRIZES (Tela Estática) -->
+                        <fieldset style="border: 2px solid var(--warningOrange); border-radius: var(--radiusMd); padding: var(--gapMd);">
+                            <legend style="font-weight: bold; color: var(--warningOrange); padding: 0 var(--gapSm); font-size: 0.85rem;">📐 Matrizes (Plano Estático)</legend>
+                            <div style="display: flex; flex-direction: column; gap: var(--gapSm);">
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="matrix2d" checked>
+                                    <span class="form-check-label"><strong>Matrizes Homogêneas 3×3</strong><br><small>Entrada direta da matriz 2D</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="matrix3d">
+                                    <span class="form-check-label"><strong>Matrizes 4×4 (3D)</strong><br><small>Transformações no espaço 3D</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="coordinate-systems">
+                                    <span class="form-check-label"><strong>Sistemas de Coordenadas</strong><br><small>Local → Mundo → Camera → Clip</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- PROJEÇÃO E CÂMERA (Tela Estática) -->
+                        <fieldset style="border: 2px solid var(--infoBlue); border-radius: var(--radiusMd); padding: var(--gapMd);">
+                            <legend style="font-weight: bold; color: var(--infoBlue); padding: 0 var(--gapSm); font-size: 0.85rem;">📷 Projeção e Câmera (Plano Estático)</legend>
+                            <div style="display: flex; flex-direction: column; gap: var(--gapSm);">
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="projection-ortho">
+                                    <span class="form-check-label"><strong>Projeção Ortográfica</strong><br><small>left, right, bottom, top, near, far</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="projection-perspective">
+                                    <span class="form-check-label"><strong>Projeção Perspectiva</strong><br><small>fov, aspect, near, far</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="view-frustum">
+                                    <span class="form-check-label"><strong>View Frustum / Culling</strong><br><small>Planos de recorte, AABB vs Frustum</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="camera-lookat">
+                                    <span class="form-check-label"><strong>Camera LookAt</strong><br><small>eye, center, up → View Matrix</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- ILUMINAÇÃO E SOMBRA (Tela Estática) -->
+                        <fieldset style="border: 2px solid var(--successGreen); border-radius: var(--radiusMd); padding: var(--gapMd);">
+                            <legend style="font-weight: bold; color: var(--successGreen); padding: 0 var(--gapSm); font-size: 0.85rem;">💡 Iluminação e Sombra (Plano Estático)</legend>
+                            <div style="display: flex; flex-direction: column; gap: var(--gapSm);">
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="lighting-phong">
+                                    <span class="form-check-label"><strong>Modelo de Phong</strong><br><small>Ambiente + Difusa + Especular</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="lighting-blinn-phong">
+                                    <span class="form-check-label"><strong>Blinn-Phong</strong><br><small>Half-vector, mais eficiente</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="lighting-pbr">
+                                    <span class="form-check-label"><strong>PBR Básico</strong><br><small>Metallic, Roughness, Fresnel</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="shadows-basic">
+                                    <span class="form-check-label"><strong>Sombras Básicas</strong><br><small>Shadow Mapping, PCF</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="shadows-advanced">
+                                    <span class="form-check-label"><strong>Sombras Avançadas</strong><br><small>CSM, VSM, PCF suave</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <!-- RASTERIZAÇÃO E TELA (Tela Estática) -->
+                        <fieldset style="border: 2px solid var(--usualRed); border-radius: var(--radiusMd); padding: var(--gapMd); opacity: 0.7;">
+                            <legend style="font-weight: bold; color: var(--usualRed); padding: 0 var(--gapSm); font-size: 0.85rem;">🖥️ Rasterização e Tela (Em Breve)</legend>
+                            <div style="display: flex; flex-direction: column; gap: var(--gapSm);">
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="rasterization" disabled>
+                                    <span class="form-check-label"><strong>Rasterização de Triângulos</strong><br><small>Barycentric, edge functions</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="z-buffer" disabled>
+                                    <span class="form-check-label"><strong>Z-Buffer / Depth Test</strong><br><small>Depth buffer, precision</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="viewport-transform" disabled>
+                                    <span class="form-check-label"><strong>Viewport Transform</strong><br><small>NDC → Screen coordinates</small></span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="topics" value="anti-aliasing" disabled>
+                                    <span class="form-check-label"><strong>Anti-Aliasing</strong><br><small>MSAA, FXAA, TAA</small></span>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: CRITÉRIO DE PARADA -->
+            <section class="form-section">
+                <header class="card-header">
+                    <h2 class="card-title">⏹ Critério de Parada</h2>
+                    <span class="card-icon" id="toggleStop" aria-expanded="true" tabindex="0" role="button">▼</span>
+                </header>
+                <div class="form-section-content">
+                    <div class="stop-options" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gapMd);">
+                        <label class="form-check" style="flex-direction: column; align-items: flex-start; padding: var(--gapLg);">
+                            <input type="radio" name="stopCriteria" value="manual" checked>
+                            <div style="margin-top: var(--gapSm);">
+                                <strong>Manual</strong>
+                                <p style="margin: var(--gapSm) 0 0; color: var(--textMedium); font-size: 0.8rem;">Você decide quando parar. Botão "Encerrar Sessão" disponível durante o jogo.</p>
+                            </div>
+                        </label>
+                        <label class="form-check" style="flex-direction: column; align-items: flex-start; padding: var(--gapLg);">
+                            <input type="radio" name="stopCriteria" value="errors">
+                            <div style="margin-top: var(--gapSm); display: flex; align-items: center; gap: var(--gapSm);">
+                                <strong>Por Erros</strong>
+                                <input type="number" name="maxErrors" min="1" max="20" value="3" class="form-input" style="width: 70px; padding: 8px 12px; font-size: 1rem;">
+                                <span style="color: var(--textMedium); font-size: 0.8rem;">erro(s)</span>
+                            </div>
+                        </label>
+                        <label class="form-check" style="flex-direction: column; align-items: flex-start; padding: var(--gapLg);">
+                            <input type="radio" name="stopCriteria" value="time">
+                            <div style="margin-top: var(--gapSm); display: flex; align-items: center; gap: var(--gapSm);">
+                                <strong>Por Tempo</strong>
+                                <input type="number" name="maxTime" min="1" max="60" value="10" class="form-input" style="width: 70px; padding: 8px 12px; font-size: 1rem;">
+                                <span style="color: var(--textMedium); font-size: 0.8rem;">minuto(s)</span>
+                            </div>
+                        </label>
+                        <label class="form-check" style="flex-direction: column; align-items: flex-start; padding: var(--gapLg);">
+                            <input type="radio" name="stopCriteria" value="questions">
+                            <div style="margin-top: var(--gapSm); display: flex; align-items: center; gap: var(--gapSm);">
+                                <strong>Por Questões</strong>
+                                <input type="number" name="maxQuestions" min="5" max="100" value="10" class="form-input" style="width: 70px; padding: 8px 12px; font-size: 1rem;">
+                                <span style="color: var(--textMedium); font-size: 0.8rem;">questão(ões)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 3: DIFICULDADE -->
+            <section class="form-section">
+                <header class="card-header">
+                    <h2 class="card-title">🎯 Dificuldade</h2>
+                    <span class="card-icon" id="toggleDiff" aria-expanded="true" tabindex="0" role="button">▼</span>
+                </header>
+                <div class="form-section-content">
+                    <div class="difficulty-options" style="display: flex; gap: var(--gapMd); flex-wrap: wrap;">
+                        <label class="form-check form-check-inline">
+                            <input type="radio" name="difficulty" value="easy">
+                            <span class="form-check-label">Fácil</span>
+                        </label>
+                        <label class="form-check form-check-inline">
+                            <input type="radio" name="difficulty" value="medium" checked>
+                            <span class="form-check-label">Médio</span>
+                        </label>
+                        <label class="form-check form-check-inline">
+                            <input type="radio" name="difficulty" value="hard">
+                            <span class="form-check-label">Difícil</span>
+                        </label>
+                        <label class="form-check form-check-inline">
+                            <input type="radio" name="difficulty" value="mixed">
+                            <span class="form-check-label">Misto</span>
+                        </label>
+                    </div>
+                    <p style="margin-top: var(--gapMd); color: var(--textMedium); font-size: 0.8rem;">
+                        <strong>Fácil:</strong> 1 conceito simples<br>
+                        <strong>Médio:</strong> 2 conceitos combinados<br>
+                        <strong>Difícil:</strong> 3+ conceitos + casos edge<br>
+                        <strong>Misto:</strong> Sorteia entre todos os níveis
+                    </p>
+                </div>
+            </section>
+
+            <!-- AÇÕES -->
+            <div class="btn-group" style="margin-top: var(--gapLg); padding-top: var(--gapLg); border-top: 2px dashed var(--borderColor);">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="min-height: 56px;">
+                    🚀 Iniciar Sessão
+                </button>
+                <a href="../index.html" class="btn btn-secondary btn-lg btn-block" style="min-height: 56px;">
+                    ← Voltar
+                </a>
+            </div>
+        </form>
+
+        <footer>
+            Move-on • Prática de Computação Gráfica
+        </footer>
+    </main>
+
+    <script>
+        // Hamburger menu
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navLinks = document.getElementById('navLinks');
+        hamburgerBtn?.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburgerBtn.setAttribute('aria-expanded', navLinks.classList.contains('active'));
+        });
+
+        // Collapsible sections
+        document.querySelectorAll('.card-header [aria-expanded]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const content = btn.closest('.card-header').nextElementSibling;
+                const expanded = btn.getAttribute('aria-expanded') === 'true';
+                btn.setAttribute('aria-expanded', !expanded);
+                btn.textContent = expanded ? '▶' : '▼';
+                content.style.display = expanded ? 'none' : 'block';
+            });
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    btn.click();
+                }
+            });
+        });
+
+        // Form validation & submit
+        const form = document.getElementById('configForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Validar pelo menos um tópico
+            const topics = form.querySelectorAll('input[name="topics"]:checked');
+            if (topics.length === 0) {
+                showToast('Selecione pelo menos um assunto!', 'warning');
+                return;
+            }
+
+            // Coletar configuração (sem mode - é determinado pelo tópico)
+            const config = {
+                topics: Array.from(topics).map(t => t.value),
+                stopCriteria: form.querySelector('input[name="stopCriteria"]:checked').value,
+                difficulty: form.querySelector('input[name="difficulty"]:checked').value,
+            };
+
+            // Valores numéricos condicionais
+            if (config.stopCriteria === 'errors') {
+                config.maxErrors = parseInt(form.querySelector('input[name="maxErrors"]').value) || 3;
+            }
+            if (config.stopCriteria === 'time') {
+                config.maxTime = parseInt(form.querySelector('input[name="maxTime"]').value) * 60 * 1000; // ms
+            }
+            if (config.stopCriteria === 'questions') {
+                config.maxQuestions = parseInt(form.querySelector('input[name="maxQuestions"]').value) || 10;
+            }
+
+            // Salvar no sessionStorage
+            sessionStorage.setItem('moveon_config', JSON.stringify(config));
+            sessionStorage.setItem('moveon_session_state', JSON.stringify({
+                startedAt: Date.now(),
+                questionsAnswered: 0,
+                correctAnswers: 0,
+                errors: 0,
+                history: []
+            }));
+
+            // Redirecionar para a tela de questão unificada
+            window.location.href = 'questao.html';
+        });
+
+        // Toast simples
+        function showToast(message, type = 'info') {
+            const container = getOrCreateToastContainer();
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon">${type === 'success' ? '✓' : type === 'error' ? '✕' : type === 'warning' ? '⚠' : 'ℹ'}</span>
+                <span class="toast-message">${message}</span>
+                <button class="toast-close" aria-label="Fechar">×</button>
+            `;
+            toast.querySelector('.toast-close').addEventListener('click', () => removeToast(toast));
+            container.appendChild(toast);
+            setTimeout(() => removeToast(toast), 4000);
+        }
+
+        function getOrCreateToastContainer() {
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            return container;
+        }
+
+        function removeToast(toast) {
+            toast.classList.add('removing');
+            toast.addEventListener('animationend', () => toast.remove());
+        }
+    </script>
+</body>
+</html>

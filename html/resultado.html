@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <nav id="navBar">
+        <h1>Move-on</h1>
+        <div id="navLinks">
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="config.html" title="Configuração">Config ⚙️</a>
+            <a href="ajuda.html" title="Como jogar">Ajuda ❓</a>
+        </div>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
+
+    <main>
+        <header class="page-header">
+            <h1 class="page-title" id="resultTitle">PARABÉNS!</h1>
+            <p class="page-subtitle" id="resultSubtitle">Sessão concluída com sucesso</p>
+        </header>
+
+        <!-- Stats Principais -->
+        <section class="card" style="margin-bottom: var(--gapLg);">
+            <div class="stats-grid" id="mainStats">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- Gráfico de evolução (Canvas simples) -->
+        <section class="card" style="margin-bottom: var(--gapLg);">
+            <header class="card-header">
+                <h2 class="card-title">📈 Evolução da Sessão</h2>
+            </header>
+            <div style="height: 200px; position: relative;">
+                <canvas id="progressChart" width="700" height="200" aria-label="Gráfico de acertos e erros por questão"></canvas>
+            </div>
+            <p style="margin-top: var(--gapMd); font-size: 0.8rem; color: var(--textMedium); text-align: center;">
+                Verde = acerto | Vermelho = erro | Cinza = pulado
+            </p>
+        </section>
+
+        <!-- Detalhamento por tópico -->
+        <section class="card" style="margin-bottom: var(--gapLg);">
+            <header class="card-header">
+                <h2 class="card-title">📚 Desempenho por Assunto</h2>
+            </header>
+            <div class="table-container">
+                <table class="table" id="topicTable">
+                    <thead>
+                        <tr>
+                            <th>Assunto</th>
+                            <th>Questões</th>
+                            <th>Acertos</th>
+                            <th>Erros</th>
+                            <th>Taxa</th>
+                            <th>Tempo Médio</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topicTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Questões erradas para revisão -->
+        <section class="card" id="errorsSection" class="hidden" style="margin-bottom: var(--gapLg);">
+            <header class="card-header">
+                <h2 class="card-title">❌ Questões para Revisar</h2>
+            </header>
+            <div id="errorsList" style="max-height: 300px; overflow: auto;"></div>
+        </section>
+
+        <!-- Ações finais -->
+        <div class="btn-group" style="justify-content: center; flex-wrap: wrap; gap: var(--gapMd); margin-bottom: var(--gapLg);">
+            <a href="config.html" class="btn btn-primary btn-lg" style="min-width: 200px;">
+                🔁 Nova Sessão
+            </a>
+            <button type="button" class="btn btn-secondary btn-lg" id="btnShare" style="min-width: 200px;">
+                📤 Compartilhar Resultado
+            </button>
+            <button type="button" class="btn btn-warning btn-lg" id="btnSaveSession" style="min-width: 200px;">
+                💾 Salvar no Histórico
+            </button>
+            <a href="../index.html" class="btn btn-ghost btn-lg" style="min-width: 160px;">
+                ← Início
+            </a>
+        </div>
+
+        <!-- Badge de conquista -->
+        <div id="achievementBadge" class="hidden" style="margin-top: var(--gapLg);">
+            <div class="card" style="background: linear-gradient(135deg, var(--successGreenSoft), rgba(52, 152, 219, 0.15)); border-color: var(--successGreen); text-align: center; max-width: 400px; margin: 0 auto;">
+                <div style="font-size: 3rem; margin-bottom: var(--gapMd);" id="achievementIcon">🏆</div>
+                <h3 style="margin-bottom: var(--gapSm);" id="achievementTitle">Conquista Desbloqueada!</h3>
+                <p id="achievementDesc"></p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
+
+    <!-- Modal compartilhar -->
+    <div id="shareModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+        <div class="modal-content" style="max-width: 500px;">
+            <h2 id="shareModalTitle" class="modal-title">Compartilhar Resultado</h2>
+            <div class="modal-message">
+                <textarea id="shareText" class="form-textarea" readonly style="min-height: 200px; font-size: 0.75rem;"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" id="btnCopyShare">📋 Copiar</button>
+                <button type="button" class="btn btn-secondary" id="btnCloseShare">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { showToast } from '../js/utils/helpers.js';
+
+        // ===== DADOS DA SESSÃO =====
+        const session = JSON.parse(sessionStorage.getItem('moveon_session_state') || '{}');
+        const config = JSON.parse(sessionStorage.getItem('moveon_config') || '{}');
+
+        if (!session.history?.length) {
+            window.location.href = 'config.html';
+        }
+
+        const history = session.history;
+        const startedAt = session.startedAt || Date.now();
+        const endedAt = session.endedAt || Date.now();
+        const totalTime = endedAt - startedAt;
+
+        // ===== CÁLCULOS =====
+        const totalQuestions = history.length;
+        const correctCount = history.filter(h => h.correct).length;
+        const errorCount = history.filter(h => !h.correct && !h.skipped).length;
+        const skippedCount = history.filter(h => h.skipped).length;
+        const accuracy = totalQuestions > 0 ? ((correctCount / totalQuestions) * 100).toFixed(1) : 0;
+        const avgTimePerQuestion = totalQuestions > 0 ? totalTime / totalQuestions : 0;
+
+        // Por tópico
+        const topicStats = {};
+        history.forEach(h => {
+            const topic = h.question?.topic || 'desconhecido';
+            if (!topicStats[topic]) topicStats[topic] = { total: 0, correct: 0, errors: 0, time: 0 };
+            topicStats[topic].total++;
+            topicStats[topic].time += (h.time - startedAt) / totalQuestions; // aproximação
+            if (h.correct) topicStats[topic].correct++;
+            else if (!h.skipped) topicStats[topic].errors++;
+        });
+
+        // Conquistas
+        const achievements = [];
+        if (accuracy === '100.0' && totalQuestions >= 5) achievements.push({ icon: '💯', title: 'Perfeição', desc: 'Acertou todas as questões!' });
+        if (errorCount === 0 && totalQuestions >= 10) achievements.push({ icon: '🛡️', title: 'Invicto', desc: 'Zero erros em 10+ questões' });
+        if (totalQuestions >= 20) achievements.push({ icon: '🏃', title: 'Maratonista', desc: 'Completou 20+ questões' });
+        if (config.stopCriteria === 'time' && totalQuestions >= 15) achievements.push({ icon: '⚡', title: 'Velocista', desc: 'Muitas questões no tempo limite' });
+        if (session.errors <= 1 && totalQuestions >= 10) achievements.push({ icon: '🎯', title: 'Preciso', desc: 'Máximo 1 erro em 10+ questões' });
+
+        // ===== RENDER =====
+        // Título baseado no motivo de fim
+        const endReason = session.endReason || 'manual';
+        const titles = {
+            questions: 'META ATINGIDA!',
+            errors: 'LIMITE DE ERROS',
+            time: 'TEMPO ESGOTADO',
+            manual: 'SESSÃO ENCERRADA'
+        };
+        document.getElementById('resultTitle').textContent = titles[endReason] || 'RESULTADO';
+        document.getElementById('resultSubtitle').textContent = `${totalQuestions} questões • ${formatTime(totalTime)} • ${accuracy}% acerto`;
+
+        // Stats cards
+        const statsHtml = `
+            <div class="stat-card"><div class="stat-value">${totalQuestions}</div><div class="stat-label">Total</div></div>
+            <div class="stat-card success"><div class="stat-value">${correctCount}</div><div class="stat-label">Acertos</div></div>
+            <div class="stat-card error"><div class="stat-value">${errorCount}</div><div class="stat-label">Erros</div></div>
+            <div class="stat-card warning"><div class="stat-value">${skippedCount}</div><div class="stat-label">Pulados</div></div>
+            <div class="stat-card info"><div class="stat-value">${accuracy}%</div><div class="stat-label">Precisão</div></div>
+            <div class="stat-card"><div class="stat-value">${formatTime(totalTime)}</div><div class="stat-label">Tempo Total</div></div>
+        `;
+        document.getElementById('mainStats').innerHTML = statsHtml;
+
+        // Tabela por tópico
+        const topicBody = document.getElementById('topicTableBody');
+        Object.entries(topicStats).forEach(([topic, stats]) => {
+            const rate = stats.total > 0 ? ((stats.correct / stats.total) * 100).toFixed(1) : 0;
+            const avgTime = stats.total > 0 ? stats.time / stats.total : 0;
+            const badgeClass = rate >= 80 ? 'success' : rate >= 50 ? 'warning' : 'error';
+            topicBody.innerHTML += `
+                <tr>
+                    <td><strong>${formatTopicName(topic)}</strong></td>
+                    <td>${stats.total}</td>
+                    <td><span class="badge badge-success">${stats.correct}</span></td>
+                    <td><span class="badge badge-error">${stats.errors}</span></td>
+                    <td><span class="badge badge-${badgeClass}">${rate}%</span></td>
+                    <td>${formatTime(avgTime)}</td>
+                </tr>
+            `;
+        });
+
+        // Lista de erros
+        const errors = history.filter(h => !h.correct && !h.skipped);
+        if (errors.length > 0) {
+            document.getElementById('errorsSection').classList.remove('hidden');
+            const errorsList = document.getElementById('errorsList');
+            errors.forEach((err, i) => {
+                errorsList.innerHTML += `
+                    <div style="padding: var(--gapMd); border-bottom: 1px solid var(--borderColor); background: var(--white); margin: 0 -${parseInt(getComputedStyle(document.querySelector('.card')).padding)}px; border-radius: 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: var(--gapSm);">
+                            <strong>#${history.indexOf(err) + 1} • ${formatTopicName(err.question?.topic)}</strong>
+                            <span class="badge badge-error">${err.tries} tentativas</span>
+                        </div>
+                        <div style="font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--errorRed); margin-bottom: var(--gapSm);">
+                            Sua: ${escapeHtml(err.answer?.toString() || '(vazio)')}
+                        </div>
+                        <div style="font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--successGreen);">
+                            Correta: ${escapeHtml(err.question?.expectedOpenGL || JSON.stringify(err.question?.targetMatrix))}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Conquista
+        if (achievements.length > 0) {
+            const a = achievements[0]; // Mostrar a primeira
+            document.getElementById('achievementBadge').classList.remove('hidden');
+            document.getElementById('achievementIcon').textContent = a.icon;
+            document.getElementById('achievementTitle').textContent = a.title;
+            document.getElementById('achievementDesc').textContent = a.desc;
+        }
+
+        // Gráfico
+        drawChart();
+
+        // ===== FUNÇÕES =====
+        function drawChart() {
+            const canvas = document.getElementById('progressChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+
+            // Limpar
+            ctx.clearRect(0, 0, width, height);
+
+            // Eixos
+            ctx.strokeStyle = 'var(--borderColor)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+
+            if (history.length === 0) return;
+
+            const barWidth = chartWidth / history.length * 0.7;
+            const spacing = chartWidth / history.length;
+
+            history.forEach((h, i) => {
+                const x = padding + i * spacing + (spacing - barWidth) / 2;
+                let color, barHeight;
+
+                if (h.correct) {
+                    color = 'var(--successGreen)';
+                    barHeight = chartHeight * 0.8;
+                } else if (h.skipped) {
+                    color = 'var(--textMedium)';
+                    barHeight = chartHeight * 0.3;
+                } else {
+                    color = 'var(--errorRed)';
+                    barHeight = chartHeight * 0.6;
+                }
+
+                const y = height - padding - barHeight;
+
+                ctx.fillStyle = color;
+                ctx.fillRect(x, y, barWidth, barHeight);
+
+                // Label X
+                ctx.fillStyle = 'var(--textMedium)';
+                ctx.font = '10px dogica';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${i + 1}`, x + barWidth / 2, height - padding + 15);
+            });
+
+            // Legenda Y
+            ctx.fillStyle = 'var(--textMedium)';
+            ctx.font = '10px dogica';
+            ctx.textAlign = 'right';
+            ctx.fillText('✓', padding - 10, padding + 10);
+            ctx.fillText('✕', padding - 10, height - padding - chartHeight * 0.6 + 5);
+        }
+
+        function formatTime(ms) {
+            if (ms < 1000) return `${ms}ms`;
+            const min = Math.floor(ms / 60000);
+            const sec = Math.floor((ms % 60000) / 1000);
+            if (min > 0) return `${min}m ${sec}s`;
+            return `${sec}s`;
+        }
+
+        function formatTopicName(topic) {
+            const names = {
+                translate: 'Translação',
+                rotate: 'Rotação',
+                scale: 'Escala',
+                compose: 'Composição',
+                matrix: 'Matrizes',
+                shear: 'Cisalhamento'
+            };
+            return names[topic] || topic;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        // ===== COMPARTILHAR =====
+        function generateShareText() {
+            const lines = [
+                '🎮 Move-on - Resultado da Sessão',
+                '━━━━━━━━━━━━━━━━━━━━━━━',
+                `📊 ${totalQuestions} questões • ${correctCount} acertos • ${errorCount} erros`,
+                `🎯 Precisão: ${accuracy}%`,
+                `⏱️ Tempo: ${formatTime(totalTime)}`,
+                `🎮 Modo: ${config.mode === 'animated' ? 'Plano Animado' : 'Plano Estático'}`,
+                `📚 Assuntos: ${config.topics?.map(formatTopicName).join(', ')}`,
+                `🎚️ Dificuldade: ${config.difficulty}`,
+                '━━━━━━━━━━━━━━━━━━━━━━━',
+                '#MoveOn #ComputacaoGrafica #Estudos'
+            ];
+            return lines.join('\n');
+        }
+
+        document.getElementById('shareText').value = generateShareText();
+
+        document.getElementById('btnShare').addEventListener('click', () => {
+            document.getElementById('shareModal').classList.remove('hidden');
+        });
+        document.getElementById('btnCloseShare').addEventListener('click', () => {
+            document.getElementById('shareModal').classList.add('hidden');
+        });
+        document.getElementById('btnCopyShare').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(generateShareText());
+                showToast('Copiado para a área de transferência!', 'success');
+            } catch (e) {
+                showToast('Erro ao copiar', 'error');
+            }
+        });
+
+        // Salvar no histórico local
+        document.getElementById('btnSaveSession').addEventListener('click', () => {
+            const saved = JSON.parse(localStorage.getItem('moveon_history') || '[]');
+            saved.unshift({
+                ...session,
+                config,
+                date: new Date().toISOString()
+            });
+            // Manter apenas últimas 50
+            if (saved.length > 50) saved.length = 50;
+            localStorage.setItem('moveon_history', JSON.stringify(saved));
+            showToast('Sessão salva no histórico local!', 'success');
+        });
+
+        // Hamburger
+        document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        // Limpar session state após ver resultado (opcional - manter para poder voltar)
+        // sessionStorage.removeItem('moveon_session_state');
+    </script>
+</body>
+</html>

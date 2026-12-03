@@ -1,45 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Move-on</title>
-    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-
-    <div id="navBar">                
+    <nav id="navBar">
+        <h1>Move-on</h1>
         <div id="navLinks">
             <a href="https://ko-fi.com/moveonapoie" target="_blank" title="Apoie o projeto">Doe um café ☕</a>
-            <a href="html/ajuda.html" id="helpBtn" title="Como jogar?">Ajuda ❓</a>
+            <a href="html/ajuda.html" title="Como jogar?">Ajuda ❓</a>
             <a href="https://github.com/guilhermeandrd/pratica_de_cg-projeto_web" target="_blank" title="Veja o código fonte">GitHub 👾</a>
         </div>
-    </div>
-    
-    <div class="title">
-        <h2 id="logo">mOvE-On</h2>
-    </div>
-    
-    <div class="container">
-        <h4>Bem vindo ao Move.on! Um jogo interativo desenvolvido com o objetivo de auxiliar no estudo das práticas em css. Com essa aplicação, você poderá pôr a prova seu conhecimentos e habilidades de manipulação das tags de rotação e translação em um ambinte que simula um espaço de desenvolvimento com desafios progressivo.Clique no botão para começar! </h4>
-        <div class="buttonStart">
-          <a href="html/fase.html">
-            <button id="start">Start!</button>
-          </a>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
+
+    <main>
+        <header class="page-header">
+            <h1 class="page-title" id="logo">Move-on</h1>
+            <p class="page-subtitle">Prática de Computação Gráfica — Transformações 2D</p>
+        </header>
+
+        <div class="card" style="max-width: 600px; text-align: center;">
+            <p style="margin-bottom: var(--gapLg); line-height: 1.7;">
+                Bem-vindo ao <strong>Move-on</strong>! Uma plataforma de estudos para Computação Gráfica
+                focada em transformações 2D: translação, rotação, escala, cisalhamento e composição de matrizes.
+            </p>
+            <p style="margin-bottom: var(--gapLg); color: var(--textMedium); font-size: 0.9rem;">
+                Configure sua sessão, escolha os assuntos e o critério de parada. Questões infinitas geradas
+                proceduralmente para você praticar até dominar.
+            </p>
+
+            <div class="btn-group" style="justify-content: center; flex-wrap: wrap; gap: var(--gapMd);">
+                <a href="html/config.html" class="btn btn-primary btn-lg" style="min-width: 200px;">
+                    ⚙️ Configurar Sessão
+                </a>
+                <a href="html/ajuda.html" class="btn btn-secondary btn-lg" style="min-width: 200px;">
+                    📖 Como Jogar
+                </a>
+            </div>
+
+            <div style="margin-top: var(--gapLg); padding-top: var(--gapLg); border-top: 2px dashed var(--borderColor);">
+                <h3 style="margin-bottom: var(--gapMd); font-size: 1.2rem;">Modos Disponíveis</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gapMd); text-align: left;">
+                    <div style="padding: var(--gapMd); background: rgba(219,26,26,0.05); border-radius: var(--radiusMd); border: 2px solid var(--borderColor);">
+                        <strong>🎬 Plano Animado</strong>
+                        <p style="margin: var(--gapSm) 0 0; font-size: 0.8rem; color: var(--textMedium);">Digite comandos OpenGL (translate, rotate, scale) ou matriz. Veja a animação suave da transformação.</p>
+                    </div>
+                    <div style="padding: var(--gapMd); background: rgba(219,26,26,0.05); border-radius: var(--radiusMd); border: 2px solid var(--borderColor);">
+                        <strong>📐 Plano Estático</strong>
+                        <p style="margin: var(--gapSm) 0 0; font-size: 0.8rem; color: var(--textMedium);">Referência visual fixa. Insira a matriz 3×3 resultante. Foco no cálculo matemático.</p>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    </main>
+
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
 
     <script>
+        // Hamburger menu
         const hamburgerBtn = document.getElementById('hamburgerBtn');
         const navLinks = document.getElementById('navLinks');
+        hamburgerBtn?.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburgerBtn.setAttribute('aria-expanded', navLinks.classList.contains('active'));
+        });
 
-        if (hamburgerBtn && navLinks) {
-            hamburgerBtn.addEventListener('click', () => {
-                navLinks.classList.toggle('active');
+        // Fechar menu ao clicar em link (mobile)
+        navLinks?.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    hamburgerBtn.setAttribute('aria-expanded', 'false');
+                }
             });
-        }
+        });
     </script>
-
-
 </body>
 </html>

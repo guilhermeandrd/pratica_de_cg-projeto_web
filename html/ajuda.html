@@ -1,63 +1,214 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Move-on</title>
-    <link rel="stylesheet" href="../css/index.css">
+    <title>Ajuda - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-
-    <div id="navBar">                
+    <nav id="navBar">
+        <h1>Move-on</h1>
         <div id="navLinks">
-            <a href="https://ko-fi.com/moveonapoie" target="_blank" title="Apoie o projeto">Doe um café ☕</a>
-            <a href="ajuda.html" id="helpBtn" title="Como jogar?">Ajuda ❓</a>
-            <a href="https://github.com/guilhermeandrd/pratica_de_cg-projeto_web" target="_blank" title="Veja o código fonte">GitHub 👾</a>
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="config.html" title="Configuração">Config ⚙️</a>
+            <a href="https://github.com/guilhermeandrd/pratica_de_cg-projeto_web" target="_blank" title="Código fonte">GitHub 👾</a>
         </div>
-    </div>
-    
-    <div class="title">
-        <h2 id="logo">aJuDa</h2>
-    </div>
-    
-    <div class="container">
-        <h1>Como Jogar: Comandos Básicos</h1>
-        <p>Para manipular os objetos no cenário, você utilizará três funções principais. Entenda como cada uma funciona:</p>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
 
-        <div class="command-section">
-            <h3>1. Translate (Translação)</h3>
-            <p>Move o objeto de local conforme as coordenadas fornecidas.</p>
-            <p><strong>Exemplo:</strong> <code>translate(150%, 100%)</code></p>
-            <ul>
-                <li><strong>Eixo X (150%):</strong> Move o objeto uma vez e meia o seu próprio tamanho para a direita.</li>
-                <li><strong>Eixo Y (100%):</strong> Move o objeto uma vez o seu próprio tamanho para baixo.</li>
+    <main>
+        <header class="page-header">
+            <h1 class="page-title">Ajuda</h1>
+            <p class="page-subtitle">Referência rápida de comandos e conceitos</p>
+        </header>
+
+        <section class="card">
+            <header class="card-header">
+                <h2 class="card-title">🎮 Modos de Jogo</h2>
+            </header>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--gapLg);">
+                <div>
+                    <h3 style="color: var(--usualRed); margin-bottom: var(--gapMd);">🎬 Plano Animado</h3>
+                    <ul style="line-height: 1.8; padding-left: var(--gapLg);">
+                        <li>Digite comandos OpenGL: <code>translate(100%, 50%) rotate(45deg)</code></li>
+                        <li>Ou matriz 3×3: <code>1 0 100<br>0 1 50<br>0 0 1</code></li>
+                        <li>Veja a animação da transformação aplicada</li>
+                        <li>Controles: play/pause, velocidade, reset</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 style="color: var(--usualRed); margin-bottom: var(--gapMd);">📐 Plano Estático</h3>
+                    <ul style="line-height: 1.8; padding-left: var(--gapLg);">
+                        <li>Referência visual: objeto original (sólido) + alvo (tracejado)</li>
+                        <li>Preencha a matriz 3×3 célula por célula</li>
+                        <li>Teclado numérico virtual no mobile</li>
+                        <li>Botão "Ver Decomposição" mostra T × R × S</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <header class="card-header">
+                <h2 class="card-title">⌨️ Comandos OpenGL Suportados</h2>
+            </header>
+            <div class="command-section">
+                <h3>1. translate(tx, ty)</h3>
+                <p>Move o objeto. Valores em <strong>%</strong> (relativo ao tamanho) ou <strong>px</strong>.</p>
+                <p><strong>Exemplos:</strong></p>
+                <ul>
+                    <li><code>translate(100%, 50%)</code> — 1 largura à direita, meia altura para baixo</li>
+                    <li><code>translate(-50%, 0)</code> — Meia largura à esquerda</li>
+                    <li><code>translate(200px, 100px)</code> — Unidades absolutas em pixels</li>
+                </ul>
+            </div>
+
+            <div class="command-section">
+                <h3>2. rotate(ângulo)</h3>
+                <p>Gira em torno do centro do objeto. Unidades: <strong>deg</strong> (graus) ou <strong>rad</strong>.</p>
+                <p><strong>Exemplos:</strong></p>
+                <ul>
+                    <li><code>rotate(45deg)</code> — 45° horário</li>
+                    <li><code>rotate(-90deg)</code> — 90° anti-horário</li>
+                    <li><code>rotate(1.57rad)</code> — ~90° em radianos</li>
+                </ul>
+            </div>
+
+            <div class="command-section">
+                <h3>3. scale(sx, sy)</h3>
+                <p>Redimensiona. <code>1</code> = original, <code>2</code> = dobro, <code>0.5</code> = metade.</p>
+                <p><strong>Exemplos:</strong></p>
+                <ul>
+                    <li><code>scale(2, 2)</code> — Dobra ambos os eixos</li>
+                    <li><code>scale(1.5, 0.5)</code> — Largura 1.5×, altura 0.5×</li>
+                    <li><code>scale(-1, 1)</code> — Espelha horizontalmente</li>
+                </ul>
+            </div>
+
+            <div class="command-section">
+                <h3>4. Composição (Ordem Importa!)</h3>
+                <p>Escreva da <strong>esquerda para direita</strong>, mas a aplicação é da <strong>direita para esquerda</strong>.</p>
+                <p><code>translate(100%, 0) rotate(45deg) scale(2)</code></p>
+                <p>Significa: <strong>1. scale → 2. rotate → 3. translate</strong></p>
+            </div>
+        </section>
+
+        <section class="card">
+            <header class="card-header">
+                <h2 class="card-title">🔢 Matriz Homogênea 3×3</h2>
+            </header>
+            <p style="margin-bottom: var(--gapMd);">Formato para transformações 2D em coordenadas homogêneas:</p>
+            <pre class="mono" style="background: var(--errorRedSoft); border: 2px solid var(--usualRed); padding: var(--gapMd); border-radius: var(--radiusMd); overflow: auto;">
+[ a  c  tx ]   ← escala X, shear X, translação X
+[ b  d  ty ]   ← shear Y, escala Y, translação Y
+[ 0  0  1  ]   ← linha fixa (sempre 0, 0, 1)
+            </pre>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gapMd); margin-top: var(--gapLg);">
+                <div class="command-section">
+                    <h3>Identidade</h3>
+                    <pre class="mono">1 0 0
+0 1 0
+0 0 1</pre>
+                </div>
+                <div class="command-section">
+                    <h3>Translação (tx, ty)</h3>
+                    <pre class="mono">1 0 tx
+0 1 ty
+0 0 1</pre>
+                </div>
+                <div class="command-section">
+                    <h3>Rotação (θ)</h3>
+                    <pre class="mono">cos -sin 0
+sin  cos 0
+0    0   1</pre>
+                </div>
+                <div class="command-section">
+                    <h3>Escala (sx, sy)</h3>
+                    <pre class="mono">sx 0  0
+0  sy 0
+0  0  1</pre>
+                </div>
+                <div class="command-section">
+                    <h3>Cisalhamento (shx, shy)</h3>
+                    <pre class="mono">1  shy 0
+shx 1  0
+0   0  1</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <header class="card-header">
+                <h2 class="card-title">⚙️ Configuração da Sessão</h2>
+            </header>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gapMd);">
+                <div class="command-section">
+                    <h3>Assuntos</h3>
+                    <p>Marque os tópicos que quer praticar. Questões sorteadas entre os selecionados.</p>
+                </div>
+                <div class="command-section">
+                    <h3>Critério de Parada</h3>
+                    <ul style="padding-left: var(--gapLg); line-height: 1.8;">
+                        <li><strong>Manual:</strong> Você clica em "Encerrar"</li>
+                        <li><strong>Por Erros:</strong> Para ao atingir N erros</li>
+                        <li><strong>Por Tempo:</strong> Para após N minutos</li>
+                        <li><strong>Por Questões:</strong> Para após N questões</li>
+                    </ul>
+                </div>
+                <div class="command-section">
+                    <h3>Dificuldade</h3>
+                    <ul style="padding-left: var(--gapLg); line-height: 1.8;">
+                        <li><strong>Fácil:</strong> 1 transformação</li>
+                        <li><strong>Médio:</strong> 2 transformações</li>
+                        <li><strong>Difícil:</strong> 3+ + cisalhamento</li>
+                        <li><strong>Misto:</strong> Aleatório entre todas</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <header class="card-header">
+                <h2 class="card-title">💡 Dicas de Estudo</h2>
+            </header>
+            <ul style="line-height: 2; padding-left: var(--gapLg);">
+                <li>Comece pelo <strong>Plano Animado</strong> para visualizar o efeito de cada comando</li>
+                <li>Use a <strong>Dica (💡)</strong> se travar — mostra a decomposição T × R × S</li>
+                <li>No <strong>Plano Estático</strong>, pratique calcular matrizes mentalmente</li>
+                <li>Observe a <strong>ordem de composição</strong>: última escrita = primeira aplicada</li>
+                <li>Revise suas <strong>questões erradas</strong> no final da sessão</li>
+                <li>Tente sessões de <strong>tempo curto (5-10 min)</strong> para treino diário</li>
             </ul>
+        </section>
+
+        <div class="btn-group" style="justify-content: center; margin-top: var(--gapLg);">
+            <a href="../index.html" class="btn btn-primary btn-lg">← Voltar ao Início</a>
+            <a href="config.html" class="btn btn-secondary btn-lg">⚙️ Configurar Sessão</a>
         </div>
+    </main>
 
-        <div class="command-section">
-            <h3>2. Rotate (Rotação)</h3>
-            <p>Gira o objeto em torno do seu ponto central.</p>
-            <p><strong>Exemplo:</strong> <code>rotate(45deg)</code></p>
-            <p>Gira o objeto em 45 graus no sentido horário.</p>
-        </div>
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
 
-        <div class="command-section">
-            <h3>3. Scale (Escala)</h3>
-            <p>Altera o tamanho do objeto (aumenta ou diminui).</p>
-            <p><strong>Exemplo:</strong> <code>scale(2, 0.5)</code></p>
-            <ul>
-                <li><strong>X (2):</strong> Dobra a largura do objeto.</li>
-                <li><strong>Y (0.5):</strong> Reduz a altura do objeto pela metade.</li>
-            </ul>
-        </div>
+    <script>
+        // Hamburger menu
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const navLinks = document.getElementById('navLinks');
+        hamburgerBtn?.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburgerBtn.setAttribute('aria-expanded', navLinks.classList.contains('active'));
+        });
 
-        <div class="buttonStart">
-            <a href="fase.html">
-                <button id="start">Vamos!</button>
-            </a>
-        </div>
-    </div>
-
-
+        navLinks?.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 768) {
+                    navLinks.classList.remove('active');
+                    hamburgerBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
+    </script>
 </body>
 </html>

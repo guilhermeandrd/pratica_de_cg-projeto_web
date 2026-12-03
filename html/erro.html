@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erro - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <nav id="navBar">
+        <h1>Move-on</h1>
+        <div id="navLinks">
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="config.html" title="Configuração">Config ⚙️</a>
+            <a href="ajuda.html" title="Como jogar">Ajuda ❓</a>
+        </div>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
+
+    <main style="text-align: center; padding-top: var(--gapLg);">
+        <!-- Ícone de erro animado -->
+        <div style="margin-bottom: var(--gapLg);">
+            <div class="animate-pulse" style="font-size: 5rem; color: var(--errorRed);">✕</div>
+        </div>
+
+        <h1 class="page-title" style="font-size: 3rem; margin-bottom: var(--gapSm);">OPS...</h1>
+        <p class="page-subtitle" id="errorMessage" style="max-width: 500px; margin: 0 auto var(--gapLg);"></p>
+
+        <!-- Comparação visual -->
+        <div class="card" style="max-width: 700px; margin: 0 auto var(--gapLg); text-align: left;">
+            <header class="card-header">
+                <h2 class="card-title">📊 Comparação</h2>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--gapLg);">
+                <div>
+                    <h4 style="color: var(--errorRed); margin-bottom: var(--gapSm); display: flex; align-items: center; gap: var(--gapSm);">
+                        <span>✕</span> Sua Resposta
+                    </h4>
+                    <div style="background: var(--errorRedSoft); border: 2px solid var(--errorRed); border-radius: var(--radiusMd); padding: var(--gapMd); font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; min-height: 100px;" id="userAnswerDisplay"></div>
+                </div>
+                <div>
+                    <h4 style="color: var(--successGreen); margin-bottom: var(--gapSm); display: flex; align-items: center; gap: var(--gapSm);">
+                        <span>✓</span> Resposta Correta
+                    </h4>
+                    <div style="background: var(--successGreenSoft); border: 2px solid var(--successGreen); border-radius: var(--radiusMd); padding: var(--gapMd); font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; min-height: 100px;" id="correctAnswerDisplay"></div>
+                </div>
+            </div>
+
+            <!-- Diff detalhado -->
+            <div style="margin-top: var(--gapLg);">
+                <h4 style="margin-bottom: var(--gapSm);">Diferenças Detectadas</h4>
+                <div class="diff-container" id="diffContainer" style="max-height: 300px; overflow: auto;"></div>
+            </div>
+        </div>
+
+        <!-- Explicação do erro -->
+        <div class="card" style="max-width: 700px; margin: 0 auto var(--gapLg); text-align: left;">
+            <header class="card-header">
+                <h2 class="card-title">💡 Onde Errou</h2>
+            </header>
+            <div id="errorExplanation" style="font-size: 0.9rem; line-height: 1.7; color: var(--textDark);"></div>
+        </div>
+
+        <!-- Ações -->
+        <div class="btn-group" style="justify-content: center; flex-wrap: wrap; gap: var(--gapMd);">
+            <button type="button" class="btn btn-primary btn-lg" id="btnTryAgain" style="min-width: 180px;">
+                🔄 Tentar Novamente
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" id="btnNextQuestion" style="min-width: 180px;">
+                Próxima Questão ⏭
+            </button>
+            <a href="resultado.html" class="btn btn-warning btn-lg" style="min-width: 180px;">
+                Ver Resultado Final 📊
+            </a>
+        </div>
+    </main>
+
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
+
+    <script type="module">
+        import { showToast } from '../js/utils/helpers.js';
+
+        // Recuperar dados do erro do sessionStorage
+        const errorData = JSON.parse(sessionStorage.getItem('moveon_last_error') || '{}');
+        const config = JSON.parse(sessionStorage.getItem('moveon_config') || '{}');
+        const session = JSON.parse(sessionStorage.getItem('moveon_session_state') || '{}');
+
+        if (!errorData.userAnswer && !errorData.correctAnswer) {
+            // Sem dados de erro, voltar
+            window.location.href = config.mode === 'animated' ? 'questao-animada.html' : 'questao-estatica.html';
+        }
+
+        // Preencher displays
+        document.getElementById('userAnswerDisplay').textContent = errorData.userAnswer || '(vazio)';
+        document.getElementById('correctAnswerDisplay').textContent = errorData.correctAnswer || '(indisponível)';
+        document.getElementById('errorMessage').textContent = errorData.message || 'Sua resposta não corresponde ao resultado esperado.';
+
+        // Gerar diff
+        function generateDiff(user, correct) {
+            if (!user || !correct) return '<p style="color: var(--textMedium);">Dados insuficientes para comparação detalhada.</p>';
+
+            const uTokens = user.replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean);
+            const cTokens = correct.replace(/[(),]/g, ' ').split(/\s+/).filter(Boolean);
+            const maxLen = Math.max(uTokens.length, cTokens.length);
+
+            let html = '';
+            for (let i = 0; i < maxLen; i++) {
+                const u = uTokens[i] || '';
+                const c = cTokens[i] || '';
+                let cls = 'correct';
+                if (u && c && u !== c) cls = 'incorrect';
+                else if (!u && c) cls = 'missing';
+                else if (u && !c) cls = 'incorrect';
+
+                const marker = cls === 'correct' ? '✓' : cls === 'incorrect' ? '✕' : '…';
+                const display = u || c;
+                let highlighted = escapeHtml(display);
+
+                if (cls === 'incorrect' && u && c) {
+                    // Tentar destacar diferença caractere a caractere
+                    highlighted = highlightDiff(escapeHtml(u), escapeHtml(c));
+                }
+
+                html += `<div class="diff-line ${cls}"><span class="diff-marker">${marker}</span><span class="diff-content">${highlighted}</span></div>`;
+            }
+            return html;
+        }
+
+        function highlightDiff(userStr, correctStr) {
+            // Diff simples: marcar posições diferentes
+            let result = '';
+            const maxLen = Math.max(userStr.length, correctStr.length);
+            for (let i = 0; i < maxLen; i++) {
+                const u = userStr[i] || '';
+                const c = correctStr[i] || '';
+                if (u === c) {
+                    result += u;
+                } else {
+                    result += `<span class="diff-highlight">${u || c}</span>`;
+                }
+            }
+            return result;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        document.getElementById('diffContainer').innerHTML = generateDiff(errorData.userAnswer, errorData.correctAnswer);
+
+        // Explicação
+        const explanations = errorData.explanations || [];
+        if (explanations.length > 0) {
+            document.getElementById('errorExplanation').innerHTML = explanations.map(e => `<p>• ${e}</p>`).join('');
+        } else {
+            document.getElementById('errorExplanation').innerHTML = '<p style="color: var(--textMedium);">Analise as diferenças acima e tente novamente.</p>';
+        }
+
+        // Botões
+        document.getElementById('btnTryAgain').addEventListener('click', () => {
+            // Voltar para a questão anterior
+            const targetPage = config.mode === 'animated' ? 'questao-animada.html' : 'questao-estatica.html';
+            // Sinalizar para a página da questão que deve recarregar a mesma questão
+            sessionStorage.setItem('moveon_retry_question', 'true');
+            window.location.href = targetPage;
+        });
+
+        document.getElementById('btnNextQuestion').addEventListener('click', () => {
+            // Limpar flag de retry e avançar
+            sessionStorage.removeItem('moveon_retry_question');
+            sessionStorage.removeItem('moveon_last_error');
+            const targetPage = config.mode === 'animated' ? 'questao-animada.html' : 'questao-estatica.html';
+            window.location.href = targetPage;
+        });
+
+        // Hamburger
+        document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
