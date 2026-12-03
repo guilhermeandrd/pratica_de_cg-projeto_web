@@ -34,9 +34,10 @@ export class StaticPlane {
         this.showGrid = true;
         this.showAxes = true;
 
-        // Matrizes (3x3)
+        // Matrizes (3x3 ou 4x4)
         this.targetMatrix = MatrixUtils.identity();
         this.userMatrix = null;
+        this.is3DMatrix = false;
 
         // Flash feedback
         this.flashState = null;
@@ -64,10 +65,14 @@ export class StaticPlane {
     // ===== SETTERS =====
     setTargetMatrix(matrix) {
         this.targetMatrix = matrix || MatrixUtils.identity();
+        this.is3DMatrix = matrix && matrix.length === 4 && matrix[0].length === 4;
     }
 
     setUserMatrix(matrix) {
         this.userMatrix = matrix;
+        if (matrix && matrix.length === 4 && matrix[0].length === 4) {
+            this.is3DMatrix = true;
+        }
     }
 
     setShowTarget(show) {
@@ -259,13 +264,25 @@ export class StaticPlane {
         const size = s * OBJECT_SIZE;
         const half = size / 2;
 
-        // Extrair componentes da matriz 3x3
-        const a = matrix[0][0];
-        const b = matrix[0][1];
-        const tx = matrix[0][2];
-        const c = matrix[1][0];
-        const d = matrix[1][1];
-        const ty = matrix[1][2];
+        // Extrair componentes: suporta 3x3 e 4x4
+        let a, b, c, d, tx, ty;
+        if (matrix.length === 4 && matrix[0].length === 4) {
+            // Matriz 4x4: usar parte superior esquerda 3x3 + translação x,y
+            a = matrix[0][0];
+            b = matrix[0][1];
+            c = matrix[1][0];
+            d = matrix[1][1];
+            tx = matrix[0][3]; // coluna 4 (índice 3)
+            ty = matrix[1][3];
+        } else {
+            // Matriz 3x3
+            a = matrix[0][0];
+            b = matrix[0][1];
+            tx = matrix[0][2];
+            c = matrix[1][0];
+            d = matrix[1][1];
+            ty = matrix[1][2];
+        }
 
         ctx.save();
         // Centro + translação (Y invertido)

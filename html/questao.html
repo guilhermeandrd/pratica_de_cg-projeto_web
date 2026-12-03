@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questão - Move-on</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <nav id="navBar">
+        <h1>Move-on</h1>
+        <div id="navLinks">
+            <a href="../index.html" title="Início">Início 🏠</a>
+            <a href="config.html" class="active" title="Configuração">Config ⚙️</a>
+            <a href="ajuda.html" title="Como jogar">Ajuda ❓</a>
+        </div>
+        <button id="hamburgerBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </nav>
+
+    <main>
+        <!-- Header com progresso -->
+        <header class="page-header" style="width: 100%; max-width: var(--maxContentWidth); margin-bottom: var(--gapMd);">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: var(--gapMd); flex-wrap: wrap;">
+                <div>
+                    <h1 class="page-title" id="questionNumber" style="font-size: 2rem; margin: 0;">Questão 1</h1>
+                    <p class="page-subtitle" id="questionTopic" style="margin: 0;">Carregando...</p>
+                    <span id="questionScreenType" class="badge badge-info" style="margin-top: var(--gapSm); font-size: 0.7rem;">Tela: —</span>
+                </div>
+                <div style="display: flex; gap: var(--gapSm); align-items: center; flex-wrap: wrap;">
+                    <div class="stat-card" style="padding: var(--gapSm) var(--gapMd); min-width: 100px;">
+                        <div class="stat-value" id="statCorrect">0</div>
+                        <div class="stat-label">Acertos</div>
+                    </div>
+                    <div class="stat-card error" style="padding: var(--gapSm) var(--gapMd); min-width: 100px;">
+                        <div class="stat-value" id="statErrors">0</div>
+                        <div class="stat-label">Erros</div>
+                    </div>
+                    <div class="stat-card warning" style="padding: var(--gapSm) var(--gapMd); min-width: 100px;">
+                        <div class="stat-value" id="statCurrentTry">0</div>
+                        <div class="stat-label">Tentativa</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de progresso / tempo -->
+            <div id="progressContainer" style="width: 100%; margin-top: var(--gapMd); display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--gapSm);">
+                    <span id="progressLabel" style="font-size: 0.8rem; color: var(--textMedium);">Progresso da sessão</span>
+                    <span id="timerDisplay" style="font-family: 'Courier New', monospace; font-size: 1rem; color: var(--usualRed); font-weight: bold;">10:00</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Área principal: Plano + Resposta -->
+        <div id="mainContent" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--gapLg); width: 100%; max-width: var(--maxContentWidth); align-items: start;">
+            <!-- LADO ESQUERDO: Plano (Animado ou Estático) -->
+            <section class="card" style="padding: var(--gapMd); display: flex; flex-direction: column; height: fit-content;">
+                <header class="card-header">
+                    <h2 class="card-title" id="planeTitle">🎬 Plano</h2>
+                    <div class="plane-controls" style="margin: 0;" id="planeControls">
+                        <!-- Controles dinâmicos baseados no tipo de tela -->
+                    </div>
+                </header>
+
+                <div class="plane-wrapper" id="planeWrapper">
+                    <canvas id="planeCanvas" width="500" height="500" aria-label="Plano cartesiano"></canvas>
+                    <div id="planeOverlay" class="hidden" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(242,242,216,0.95); gap: var(--gapMd); padding: var(--gapLg); text-align: center;">
+                        <div class="animate-pulse" style="font-size: 3rem;">⏳</div>
+                        <p style="color: var(--textMedium);" id="overlayText">Carregando...</p>
+                    </div>
+                </div>
+
+                <div class="plane-controls" style="justify-content: center; margin-top: var(--gapMd); flex-wrap: wrap;" id="planeControlsBottom">
+                    <!-- Botões extras dinâmicos -->
+                </div>
+
+                <!-- Legenda dinâmica -->
+                <div id="legendContainer" style="display: flex; gap: var(--gapLg); justify-content: center; margin-top: var(--gapMd); flex-wrap: wrap; font-size: 0.75rem;"></div>
+            </section>
+
+            <!-- LADO DIREITO: Input de Resposta (Dinâmico) -->
+            <section class="card" style="padding: var(--gapLg); display: flex; flex-direction: column; height: fit-content;">
+                <header class="card-header">
+                    <h2 class="card-title" id="inputTitle">⌨️ Resposta</h2>
+                </header>
+
+                <div class="form-group" style="flex: 1; display: flex; flex-direction: column;">
+                    <label class="form-label" id="inputLabel" for="answerInput">
+                        Resposta
+                        <small id="inputHint"></small>
+                    </label>
+
+                    <!-- Container dinâmico para input (textarea ou matrix grid) -->
+                    <div id="answerContainer" style="flex: 1; min-height: 140px;"></div>
+
+                    <p id="inputHelp" style="margin-top: var(--gapSm); font-size: 0.7rem; color: var(--textMedium);"></p>
+                </div>
+
+                <!-- Teclas rápidas / Numpad (mobile) -->
+                <div id="mobileInputHelpers" class="hidden" style="margin-top: var(--gapMd);"></div>
+
+                <div class="btn-group" style="margin-top: var(--gapLg); width: 100%;">
+                    <button type="button" class="btn btn-primary btn-lg flex-1" id="btnVerify" style="min-height: 52px;">
+                        ✓ Verificar
+                    </button>
+                    <button type="button" class="btn btn-warning btn-lg" id="btnHint" style="min-height: 52px;">
+                        💡 Dica
+                    </button>
+                </div>
+
+                <div class="btn-group" style="margin-top: var(--gapMd); width: 100%;">
+                    <button type="button" class="btn btn-secondary flex-1" id="btnSkip">
+                        Pular ⏭
+                    </button>
+                    <button type="button" class="btn btn-danger" id="btnEndSession">
+                        Encerrar Sessão 🛑
+                    </button>
+                </div>
+
+                <!-- Feedback imediato -->
+                <div id="instantFeedback" class="hidden" style="margin-top: var(--gapMd); padding: var(--gapMd); border-radius: var(--radiusMd); background: var(--errorRedSoft); border: 2px solid var(--errorRed); display: flex; align-items: center; gap: var(--gapMd);">
+                    <span id="feedbackIcon" style="font-size: 1.5rem;">✕</span>
+                    <div>
+                        <strong id="feedbackTitle">Incorreto</strong>
+                        <p id="feedbackMessage" style="margin: 0; font-size: 0.8rem;"></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Dica modal (inline) -->
+        <div id="hintBox" class="hidden" style="margin-top: var(--gapLg); width: 100%; max-width: var(--maxContentWidth);">
+            <div class="card" style="background: rgba(243, 156, 18, 0.1); border-color: var(--warningOrange);">
+                <div style="display: flex; align-items: flex-start; gap: var(--gapMd);">
+                    <span style="font-size: 1.5rem; flex-shrink: 0;">💡</span>
+                    <div id="hintContent" style="flex: 1; font-size: 0.85rem; line-height: 1.6;"></div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnCloseHint" style="flex-shrink: 0;">×</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Move-on • Prática de Computação Gráfica
+    </footer>
+
+    <!-- Modal de erro -->
+    <div id="errorModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
+        <div class="modal-content" style="max-width: 600px;">
+            <h2 id="errorModalTitle" class="modal-title">OPS...</h2>
+            <div id="errorModalBody" class="modal-message"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" id="errorTryAgain">Tentar Novamente</button>
+                <button type="button" class="btn btn-secondary" id="errorShowSolution">Ver Solução</button>
+                <button type="button" class="btn btn-warning" id="errorSkip">Pular</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal fim de sessão -->
+    <div id="endSessionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+        <div class="modal-content">
+            <h2 id="endModalTitle" class="modal-title">Encerrar Sessão?</h2>
+            <p class="modal-message" id="endModalMessage">Tem certeza? Seu progresso será salvo e você verá o resumo final.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" id="confirmEndSession">Sim, Encerrar</button>
+                <button type="button" class="btn btn-secondary" id="cancelEndSession">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { AnimatedPlane } from '../js/render/animated-plane.js';
+        import { StaticPlane } from '../js/render/static-plane.js';
+        import { QuestionGenerator } from '../js/engine/question-generator.js';
+        import { SessionManager } from '../js/session/session-manager.js';
+        import { MatrixUtils } from '../js/engine/matrix-generator.js';
+        import { showToast, parseOpenGL, matrixToCSS, compareTransforms, escapeHtml } from '../js/utils/helpers.js';
+
+        // ===== INICIALIZAÇÃO =====
+        const config = JSON.parse(sessionStorage.getItem('moveon_config') || '{}');
+        if (!config.topics?.length) {
+            window.location.href = 'config.html';
+        }
+
+        let session = JSON.parse(sessionStorage.getItem('moveon_session_state') || '{}');
+        const sessionManager = new SessionManager(config, session);
+
+        // Elementos DOM principais
+        const planeWrapper = document.getElementById('planeWrapper');
+        const canvas = document.getElementById('planeCanvas');
+        const answerContainer = document.getElementById('answerContainer');
+        const btnVerify = document.getElementById('btnVerify');
+        const btnHint = document.getElementById('btnHint');
+        const btnSkip = document.getElementById('btnSkip');
+        const btnEndSession = document.getElementById('btnEndSession');
+        const hintBox = document.getElementById('hintBox');
+        const hintContent = document.getElementById('hintContent');
+        const btnCloseHint = document.getElementById('btnCloseHint');
+        const instantFeedback = document.getElementById('instantFeedback');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const errorModal = document.getElementById('errorModal');
+        const endSessionModal = document.getElementById('endSessionModal');
+        const mobileInputHelpers = document.getElementById('mobileInputHelpers');
+        const planeControls = document.getElementById('planeControls');
+        const planeControlsBottom = document.getElementById('planeControlsBottom');
+        const legendContainer = document.getElementById('legendContainer');
+        const planeTitle = document.getElementById('planeTitle');
+        const inputTitle = document.getElementById('inputTitle');
+        const inputLabel = document.getElementById('inputLabel');
+        const inputHint = document.getElementById('inputHint');
+        const inputHelp = document.getElementById('inputHelp');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionTopic = document.getElementById('questionTopic');
+        const questionScreenType = document.getElementById('questionScreenType');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressLabel = document.getElementById('progressLabel');
+        const timerDisplay = document.getElementById('timerDisplay');
+
+        // Stats
+        const statCorrect = document.getElementById('statCorrect');
+        const statErrors = document.getElementById('statErrors');
+        const statCurrentTry = document.getElementById('statCurrentTry');
+
+        // Estado
+        let plane = null;
+        let currentQuestion = null;
+        let currentTry = 0;
+        let isAnimating = false;
+        let timerInterval = null;
+        let sessionStartTime = Date.now();
+        let currentScreenType = 'animated'; // 'animated' | 'static'
+
+        // Mapear tópicos para tipo de tela
+        const TOPIC_SCREEN_TYPES = {
+            // Animated (Plano Animado - Transformações 2D visuais)
+            translate: 'animated',
+            rotate: 'animated',
+            scale: 'animated',
+            shear: 'animated',
+            compose: 'animated',
+            // Static (Plano Estático - Cálculo de matrizes/fórmulas)
+            matrix2d: 'static',
+            matrix3d: 'static',
+            'coordinate-systems': 'static',
+            'projection-ortho': 'static',
+            'projection-perspective': 'static',
+            'view-frustum': 'static',
+            'camera-lookat': 'static',
+            'lighting-phong': 'static',
+            'lighting-blinn-phong': 'static',
+            'lighting-pbr': 'static',
+            'shadows-basic': 'static',
+            'shadows-advanced': 'static',
+            // Em breve
+            rasterization: 'static',
+            'z-buffer': 'static',
+            'viewport-transform': 'static',
+            'anti-aliasing': 'static'
+        };
+
+        const SCREEN_TYPE_LABELS = {
+            animated: '🎬 Animada',
+            static: '📐 Estática'
+        };
+
+        // ===== INICIALIZAR PLANO =====
+        function initPlane(screenType) {
+            currentScreenType = screenType;
+
+            // Destruir plano anterior se existir
+            if (plane && plane.destroy) {
+                plane.destroy();
+            }
+
+            // Criar novo plano
+            if (screenType === 'animated') {
+                plane = new AnimatedPlane(canvas);
+                planeTitle.textContent = '🎬 Plano Animado';
+                setupAnimatedPlaneControls();
+                setupAnimatedLegend();
+            } else {
+                plane = new StaticPlane(canvas);
+                planeTitle.textContent = '📐 Plano Estático';
+                setupStaticPlaneControls();
+                setupStaticLegend();
+            }
+
+            questionScreenType.textContent = SCREEN_TYPE_LABELS[screenType];
+            questionScreenType.className = `badge badge-${screenType === 'animated' ? 'info' : 'warning'}`;
+        }
+
+        function setupAnimatedPlaneControls() {
+            planeControls.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm" id="btnPlayPause" aria-label="Play/Pause animação">▶</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnResetView" aria-label="Resetar visão">↺</button>
+                <select id="animSpeed" class="form-select" style="width: auto; min-width: 100px; padding: 6px 28px 6px 10px; font-size: 0.75rem;">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="2">2x</option>
+                </select>
+            `;
+            planeControlsBottom.innerHTML = `
+                <button type="button" class="btn btn-ghost btn-sm" id="btnShowTarget">Mostrar Alvo</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnShowGrid">Alternar Grid</button>
+            `;
+
+            // Bind events
+            document.getElementById('btnPlayPause')?.addEventListener('click', () => {
+                isAnimating = !isAnimating;
+                document.getElementById('btnPlayPause').textContent = isAnimating ? '⏸' : '▶';
+                if (isAnimating) plane.playAnimation();
+                else plane.pauseAnimation();
+            });
+            document.getElementById('btnResetView')?.addEventListener('click', () => plane.resetView());
+            document.getElementById('animSpeed')?.addEventListener('change', (e) => plane.setAnimationSpeed(parseFloat(e.target.value)));
+            document.getElementById('btnShowTarget')?.addEventListener('click', () => plane.toggleShowTarget());
+            document.getElementById('btnShowGrid')?.addEventListener('click', () => plane.toggleGrid());
+        }
+
+        function setupStaticPlaneControls() {
+            planeControls.innerHTML = `
+                <button type="button" class="btn btn-secondary btn-sm" id="btnResetView" aria-label="Resetar visão">↺</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnToggleGrid" aria-label="Alternar grid">⊞</button>
+            `;
+            planeControlsBottom.innerHTML = `
+                <button type="button" class="btn btn-ghost btn-sm" id="btnShowDecomposition">Ver Decomposição</button>
+            `;
+
+            document.getElementById('btnResetView')?.addEventListener('click', () => plane.resetView());
+            document.getElementById('btnToggleGrid')?.addEventListener('click', () => plane.toggleGrid());
+            document.getElementById('btnShowDecomposition')?.addEventListener('click', () => {
+                if (currentQuestion?.decomposition) {
+                    showDecomposition(currentQuestion.decomposition);
+                }
+            });
+        }
+
+        function setupAnimatedLegend() {
+            legendContainer.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--objColor); border: 2px solid var(--black);"></div>
+                    <span>Original</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--objTransColor); border: 2px dashed var(--black);"></div>
+                    <span>Alvo</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--successGreenSoft); border: 2px solid var(--successGreen);"></div>
+                    <span>Sua Resposta</span>
+                </div>
+            `;
+        }
+
+        function setupStaticLegend() {
+            legendContainer.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--objColor); border: 2px solid var(--black);"></div>
+                    <span>Original</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--objTransColor); border: 2px dashed var(--black);"></div>
+                    <span>Alvo</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="width: 16px; height: 16px; background: var(--successGreenSoft); border: 2px solid var(--successGreen);"></div>
+                    <span>Sua Matriz</span>
+                </div>
+            `;
+        }
+
+        function showDecomposition(text) {
+            // Criar modal simples para decomposição
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px; text-align: left;">
+                    <h3 class="modal-title" style="font-size: 1.5rem;">📐 Decomposição T × R × S</h3>
+                    <pre style="background: var(--white); border: 2px solid var(--usualRed); border-radius: var(--radiusMd); padding: var(--gapMd); font-family: 'Courier New', monospace; font-size: 0.85rem; overflow: auto; white-space: pre-wrap;">${escapeHtml(text)}</pre>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="closeDecomp">Fechar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            modal.querySelector('#closeDecomp').onclick = () => modal.remove();
+            modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+        }
+
+        // ===== INPUT DINÂMICO =====
+        function renderAnswerInput(question) {
+            const screenType = TOPIC_SCREEN_TYPES[question.topic] || 'animated';
+            answerContainer.innerHTML = '';
+            mobileInputHelpers.innerHTML = '';
+            mobileInputHelpers.classList.add('hidden');
+
+            if (screenType === 'animated') {
+                renderOpenGLInput(question);
+            } else {
+                renderMatrixInput(question);
+            }
+        }
+
+        function renderOpenGLInput(question) {
+            inputTitle.textContent = '⌨️ Comandos OpenGL / Matriz';
+            inputLabel.innerHTML = 'Comandos OpenGL / Matriz <small>Ex: translate(100%, 50%) rotate(45deg) ou matriz 3×3</small>';
+            inputHint.textContent = '';
+            inputHelp.innerHTML = `
+                <strong>Formato OpenGL:</strong> translate(tx, ty) rotate(deg) scale(sx, sy) shear(shx, shy)<br>
+                <strong>Formato Matriz:</strong> 3 linhas × 3 colunas separadas por espaço/quebra de linha<br>
+                <strong>Unidades:</strong> % (relativo ao objeto) ou px (absoluto) | graus ou rad
+            `;
+
+            const textarea = document.createElement('textarea');
+            textarea.id = 'answerInput';
+            textarea.className = 'form-textarea';
+            textarea.placeholder = 'translate(100%, 50%) rotate(30deg)\nou\n1 0 100\n0 1 50\n0 0 1';
+            textarea.spellcheck = false;
+            textarea.setAttribute('aria-describedby', 'inputHelp');
+            textarea.style.flex = '1';
+            textarea.style.minHeight = '140px';
+            textarea.style.fontSize = '0.9rem';
+            answerContainer.appendChild(textarea);
+
+            // Teclas rápidas mobile
+            if ('ontouchstart' in window) {
+                mobileInputHelpers.classList.remove('hidden');
+                mobileInputHelpers.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="translate(%, %)">translate</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="rotate(deg)">rotate</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="scale(, )">scale</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="shear(, )">shear</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="%">%</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="deg">deg</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert=",">,</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert="(">(</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert=")">)</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-insert=" ">espaço</button>
+                    </div>
+                `;
+                mobileInputHelpers.querySelectorAll('[data-insert]').forEach(btn => {
+                    btn.addEventListener('click', () => insertAtCursor(textarea, btn.dataset.insert));
+                });
+            }
+        }
+
+        function renderMatrixInput(question) {
+            inputTitle.textContent = '🔢 Matriz';
+            const is3D = question.topic === 'matrix3d';
+            const size = is3D ? 4 : 3;
+            inputLabel.innerHTML = `Preencha a matriz ${size}×${size} <small>${is3D ? 'Transformação 3D homogênea' : 'Transformação 2D homogênea'}</small>`;
+            inputHint.textContent = '';
+            inputHelp.innerHTML = `
+                <strong>Formato:</strong> Matriz homogênea ${size}×${size}<br>
+                ${is3D
+                    ? '<code>[ m00 m01 m02 m03 ]</code> ← coluna 0<br><code>[ m10 m11 m12 m13 ]</code> ← coluna 1<br><code>[ m20 m21 m22 m23 ]</code> ← coluna 2<br><code>[ m30 m31 m32 m33 ]</code> ← coluna 3 (0,0,0,1)'
+                    : '<code>[ a  c  tx ]</code> ← escala X, shear X, translação X<br><code>[ b  d  ty ]</code> ← shear Y, escala Y, translação Y<br><code>[ 0  0  1  ]</code> ← linha fixa'
+                }
+            `;
+
+            const grid = document.createElement('div');
+            grid.className = 'matrix-grid';
+            grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            grid.style.maxWidth = is3D ? '480px' : '360px';
+            grid.role = 'grid';
+            grid.setAttribute('aria-label', `Matriz de transformação ${size}x${size}`);
+
+            // Criar cells
+            window.matrixCells = [];
+            for (let row = 0; row < size; row++) {
+                for (let col = 0; col < size; col++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.className = 'matrix-cell';
+                    input.inputMode = 'decimal';
+                    input.dataset.row = row;
+                    input.dataset.col = col;
+                    input.dataset.index = row * size + col;
+                    input.setAttribute('aria-label', `Linha ${row + 1}, Coluna ${col + 1}`);
+                    input.maxLength = 8;
+
+                    // Valores padrão (identidade)
+                    if (row === col) input.value = '1';
+                    else if ((size === 3 && row === 2) || (size === 4 && row === 3)) {
+                        input.value = (row === col) ? '1' : '0';
+                        input.readOnly = true;
+                        input.style.background = 'rgba(0,0,0,0.05)';
+                        input.style.color = 'var(--textMedium)';
+                    } else {
+                        input.value = '0';
+                    }
+
+                    input.addEventListener('focus', () => {
+                        window.activeMatrixCell = parseInt(input.dataset.index);
+                        updateActiveMatrixCell();
+                    });
+
+                    input.addEventListener('input', (e) => {
+                        let val = e.target.value.replace(/[^0-9.-]/g, '');
+                        const parts = val.split('.');
+                        if (parts.length > 2) val = parts[0] + '.' + parts.slice(1).join('');
+                        if (val.startsWith('-') && val.indexOf('-', 1) > 0) val = '-' + val.replace(/-/g, '').slice(1);
+                        e.target.value = val;
+                    });
+
+                    input.addEventListener('keydown', (e) => handleMatrixCellKeydown(e, input, size));
+                    grid.appendChild(input);
+                    window.matrixCells.push(input);
+                }
+            }
+
+            answerContainer.appendChild(grid);
+
+            // Hidden input para compatibilidade
+            const hiddenInput = document.createElement('textarea');
+            hiddenInput.id = 'matrixInput';
+            hiddenInput.className = 'hidden';
+            hiddenInput.style.minHeight = '80px';
+            answerContainer.appendChild(hiddenInput);
+
+            // Numpad mobile
+            if ('ontouchstart' in window) {
+                mobileInputHelpers.classList.remove('hidden');
+                renderNumpad(size);
+            }
+
+            updateActiveMatrixCell();
+        }
+
+        function renderNumpad(size) {
+            const keys = ['1','2','3','-','4','5','6','.','7','8','9','0','back','clear','next'];
+            mobileInputHelpers.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+                    ${keys.map(k => `
+                        <button type="button" class="btn btn-secondary btn-sm" data-val="${k}" ${k==='back' || k==='clear' || k==='next' ? 'style="grid-column: span 2;"' : ''}>
+                            ${k === 'back' ? '⌫' : k === 'clear' ? 'C' : k === 'next' ? 'Próx ▶' : k}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            mobileInputHelpers.querySelectorAll('[data-val]').forEach(btn => {
+                btn.addEventListener('click', () => handleNumpadClick(btn.dataset.val, size));
+            });
+        }
+
+        function handleNumpadClick(val, size) {
+            const cells = window.matrixCells || [];
+            const activeIdx = window.activeMatrixCell ?? 0;
+            const input = cells[activeIdx];
+            if (!input || input.readOnly) return;
+
+            if (val === 'back') {
+                input.value = input.value.slice(0, -1);
+            } else if (val === 'clear') {
+                input.value = '';
+            } else if (val === 'next') {
+                const next = (activeIdx + 1) % cells.length;
+                const nextInput = cells[next];
+                if (nextInput && !nextInput.readOnly) {
+                    nextInput.focus();
+                }
+            } else {
+                input.value += val;
+            }
+            input.dispatchEvent(new Event('input'));
+        }
+
+        function handleMatrixCellKeydown(e, input, size) {
+            const index = parseInt(input.dataset.index);
+            const row = Math.floor(index / size);
+            const col = index % size;
+
+            if (e.key === 'ArrowRight' && col < size - 1) {
+                e.preventDefault(); focusMatrixCell(index + 1, size);
+            } else if (e.key === 'ArrowLeft' && col > 0) {
+                e.preventDefault(); focusMatrixCell(index - 1, size);
+            } else if (e.key === 'ArrowDown' && row < size - 1) {
+                e.preventDefault(); focusMatrixCell(index + size, size);
+            } else if (e.key === 'ArrowUp' && row > 0) {
+                e.preventDefault(); focusMatrixCell(index - size, size);
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                const next = (index + 1) % (size * size);
+                focusMatrixCell(next, size);
+            } else if (e.key === 'Enter') {
+                e.preventDefault(); verifyAnswer();
+            }
+        }
+
+        function focusMatrixCell(index, size) {
+            const cells = window.matrixCells || [];
+            if (index >= 0 && index < cells.length && !cells[index].readOnly) {
+                cells[index].focus();
+            }
+        }
+
+        function updateActiveMatrixCell() {
+            const cells = window.matrixCells || [];
+            const activeIdx = window.activeMatrixCell ?? 0;
+            cells.forEach((c, i) => {
+                c.classList.toggle('active', i === activeIdx);
+            });
+        }
+
+        function getMatrixFromInputs() {
+            const cells = window.matrixCells || [];
+            const size = Math.sqrt(cells.length);
+            const matrix = [];
+            for (let r = 0; r < size; r++) {
+                matrix[r] = [];
+                for (let c = 0; c < size; c++) {
+                    const val = cells[r * size + c].value;
+                    matrix[r][c] = val === '' ? 0 : parseFloat(val) || 0;
+                }
+            }
+            // Garantir última linha identidade
+            if (size === 3) matrix[2] = [0, 0, 1];
+            else if (size === 4) matrix[3] = [0, 0, 0, 1];
+            return matrix;
+        }
+
+        function setMatrixToInputs(matrix) {
+            const cells = window.matrixCells || [];
+            const size = Math.sqrt(cells.length);
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const idx = r * size + c;
+                    if (cells[idx] && !cells[idx].readOnly) {
+                        cells[idx].value = matrix[r][c] !== undefined ? matrix[r][c].toString() : '';
+                    }
+                }
+            }
+            // Fixar última linha
+            if (size === 3) cells[8].value = '1';
+            else if (size === 4) cells[15].value = '1';
+        }
+
+        function insertAtCursor(textarea, text) {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+            textarea.focus();
+            textarea.setSelectionRange(start + text.length, start + text.length);
+        }
+
+        // ===== FUNÇÕES AUXILIARES =====
+        function updateStats() {
+            statCorrect.textContent = session.correctAnswers;
+            statErrors.textContent = session.errors;
+            statCurrentTry.textContent = currentTry;
+            questionNumber.textContent = `Questão ${session.questionsAnswered + 1}`;
+        }
+
+        function updateProgress() {
+            if (config.stopCriteria === 'questions' && config.maxQuestions) {
+                const pct = (session.questionsAnswered / config.maxQuestions) * 100;
+                progressFill.style.width = `${Math.min(pct, 100)}%`;
+                progressLabel.textContent = `Questão ${session.questionsAnswered + 1} de ${config.maxQuestions}`;
+                progressContainer.style.display = 'block';
+            } else if (config.stopCriteria === 'time' && config.maxTime) {
+                const elapsed = Date.now() - sessionStartTime;
+                const remaining = Math.max(0, config.maxTime - elapsed);
+                const pct = (elapsed / config.maxTime) * 100;
+                progressFill.style.width = `${Math.min(pct, 100)}%`;
+                const min = Math.floor(remaining / 60000);
+                const sec = Math.floor((remaining % 60000) / 1000);
+                timerDisplay.textContent = `${min}:${sec.toString().padStart(2, '0')}`;
+                progressLabel.textContent = `Tempo restante`;
+                progressContainer.style.display = 'block';
+            } else if (config.stopCriteria === 'errors') {
+                progressLabel.textContent = `Erros: ${session.errors} / ${config.maxErrors}`;
+                progressFill.style.width = `${(session.errors / config.maxErrors) * 100}%`;
+                progressContainer.style.display = 'block';
+            }
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                updateProgress();
+                if (config.stopCriteria === 'time' && config.maxTime) {
+                    const elapsed = Date.now() - sessionStartTime;
+                    if (elapsed >= config.maxTime) endSession('time');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+        }
+
+        function loadQuestion(q) {
+            currentQuestion = q;
+            currentTry = 0;
+            statCurrentTry.textContent = 0;
+
+            // Inicializar plano se tipo mudou
+            const screenType = TOPIC_SCREEN_TYPES[q.topic] || 'animated';
+            if (screenType !== currentScreenType || !plane) {
+                initPlane(screenType);
+            }
+
+            // Reset input
+            answerContainer.innerHTML = '';
+            renderAnswerInput(q);
+            hintBox.classList.add('hidden');
+            instantFeedback.classList.add('hidden');
+
+            questionTopic.textContent = q.topicLabel;
+            questionNumber.textContent = `Questão ${session.questionsAnswered + 1}`;
+
+            // Atualizar plano
+            plane.reset();
+
+            if (screenType === 'animated') {
+                plane.setTargetTransform(q.targetCSS);
+                plane.setOriginalTransform('none');
+                plane.animateToTarget(1);
+            } else {
+                plane.setTargetMatrix(q.targetMatrix);
+                plane.setUserMatrix(null);
+            }
+        }
+
+        function verifyAnswer() {
+            const screenType = TOPIC_SCREEN_TYPES[currentQuestion.topic] || 'animated';
+            let userAnswer, isCorrect;
+
+            if (screenType === 'animated') {
+                const textarea = document.getElementById('answerInput');
+                const userInput = textarea?.value.trim() || '';
+                if (!userInput) {
+                    showToast('Digite uma resposta!', 'warning');
+                    textarea?.focus();
+                    return;
+                }
+
+                currentTry++;
+                statCurrentTry.textContent = currentTry;
+
+                try {
+                    let userCSS = '';
+                    let userMatrix = null;
+
+                    if (userInput.includes('\n') || userInput.split(' ').length >= 6) {
+                        userMatrix = parseMatrixInput(userInput);
+                        if (userMatrix) userCSS = matrixToCSS(userMatrix);
+                    } else {
+                        userCSS = parseOpenGL(userInput);
+                    }
+
+                    if (!userCSS && !userMatrix) throw new Error('Formato não reconhecido');
+
+                    plane.setUserTransform(userCSS || matrixToCSS(userMatrix));
+                    isCorrect = compareTransforms(userCSS || matrixToCSS(userMatrix), currentQuestion.targetCSS);
+                    userAnswer = userInput;
+                } catch (e) {
+                    showFeedback('error', 'Erro de Sintaxe', `Não consegui entender: ${e.message}`);
+                    plane.setUserTransform('none');
+                    return;
+                }
+            } else {
+                const userMatrix = getMatrixFromInputs();
+                const is4x4 = userMatrix.length === 4 && userMatrix[0].length === 4;
+
+                if (is4x4) {
+                    // Para matriz 4x4, verificar determinante da parte 3x3 superior
+                    const det = userMatrix[0][0] * (userMatrix[1][1] * userMatrix[2][2] - userMatrix[1][2] * userMatrix[2][1])
+                              - userMatrix[0][1] * (userMatrix[1][0] * userMatrix[2][2] - userMatrix[1][2] * userMatrix[2][0])
+                              + userMatrix[0][2] * (userMatrix[1][0] * userMatrix[2][1] - userMatrix[1][1] * userMatrix[2][0]);
+                    if (Math.abs(det) < 0.001) {
+                        showFeedback('error', 'Matriz Inválida', 'Determinante da parte linear 3x3 é zero');
+                        return;
+                    }
+                } else {
+                    // Matriz 3x3
+                    const det = userMatrix[0][0] * userMatrix[1][1] - userMatrix[0][1] * userMatrix[1][0];
+                    if (Math.abs(det) < 0.001) {
+                        showFeedback('error', 'Matriz Inválida', 'Determinante da parte linear é zero');
+                        return;
+                    }
+                }
+
+                currentTry++;
+                statCurrentTry.textContent = currentTry;
+
+                // Usar equals4 para matrizes 4x4, equals para 3x3
+                isCorrect = is4x4
+                    ? MatrixUtils.equals4(userMatrix, currentQuestion.targetMatrix, 0.01)
+                    : MatrixUtils.equals(userMatrix, currentQuestion.targetMatrix, 0.01);
+                plane.setUserMatrix(userMatrix);
+                userAnswer = JSON.stringify(userMatrix);
+            }
+
+            if (isCorrect) {
+                handleCorrect(userAnswer);
+            } else {
+                handleIncorrect(userAnswer, screenType);
+            }
+        }
+
+        function handleCorrect(userAnswer) {
+            session.correctAnswers++;
+            session.questionsAnswered++;
+            session.history.push({
+                question: currentQuestion,
+                answer: userAnswer,
+                correct: true,
+                tries: currentTry,
+                time: Date.now()
+            });
+            saveSession();
+
+            showFeedback('success', 'EXCELENTE!', `Acertou em ${currentTry} tentativa(s)!`);
+            plane.flashSuccess();
+
+            setTimeout(() => {
+                checkSessionEnd() || nextQuestion();
+            }, 1200);
+        }
+
+        function handleIncorrect(userAnswer, screenType) {
+            session.errors++;
+            session.history.push({
+                question: currentQuestion,
+                answer: userAnswer,
+                correct: false,
+                tries: currentTry,
+                time: Date.now()
+            });
+            saveSession();
+
+            // Salvar erro para tela de erro
+            const errorData = {
+                userAnswer,
+                correctAnswer: screenType === 'animated' ? currentQuestion.expectedOpenGL : JSON.stringify(currentQuestion.targetMatrix),
+                message: 'Sua resposta não corresponde ao resultado esperado.',
+                explanations: generateExplanations(currentQuestion, userAnswer, screenType)
+            };
+            sessionStorage.setItem('moveon_last_error', JSON.stringify(errorData));
+
+            showErrorModal(userAnswer, screenType);
+        }
+
+        function generateExplanations(question, userAnswer, screenType) {
+            const explanations = [];
+            if (screenType === 'animated') {
+                explanations.push('Verifique a ordem das transformações: a última escrita é a primeira aplicada.');
+                explanations.push('Confira as unidades: % (relativo) vs px (absoluto), deg vs rad.');
+                if (question.transforms) {
+                    explanations.push(`Transformações esperadas: ${question.transforms.map(t => `${t.type}(${t.params.join(', ')})`).join(' → ')}`);
+                }
+            } else {
+                explanations.push('Compare cada elemento da matriz. Tolerância: ±0.01.');
+                if (question.decomposition) {
+                    explanations.push(`Decomposição: ${question.decomposition}`);
+                }
+            }
+            return explanations;
+        }
+
+        function showErrorModal(userAnswer, screenType) {
+            const body = document.getElementById('errorModalBody');
+            const correctAnswer = screenType === 'animated' ? currentQuestion.expectedOpenGL : JSON.stringify(currentQuestion.targetMatrix, null, 2);
+            const userAns = screenType === 'animated' ? userAnswer : JSON.stringify(JSON.parse(userAnswer), null, 2);
+
+            body.innerHTML = `
+                <div style="text-align: left; margin-bottom: var(--gapMd);">
+                    <p><strong>Sua resposta (${SCREEN_TYPE_LABELS[screenType]}):</strong></p>
+                    <code style="display: block; background: var(--errorRedSoft); padding: var(--gapSm); border-radius: var(--radiusSm); margin-bottom: var(--gapMd); font-size: 0.8rem;">${escapeHtml(userAns)}</code>
+                    <p><strong>Resposta correta:</strong></p>
+                    <code style="display: block; background: var(--successGreenSoft); padding: var(--gapSm); border-radius: var(--radiusSm); font-size: 0.8rem;">${escapeHtml(correctAnswer)}</code>
+                </div>
+                <div style="margin-top: var(--gapMd);">
+                    <strong>Onde errou:</strong>
+                    <ul style="padding-left: var(--gapLg); margin-top: var(--gapSm); line-height: 1.8;">
+                        ${generateExplanations(currentQuestion, userAnswer, screenType).map(e => `<li>${e}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            errorModal.classList.remove('hidden');
+            document.getElementById('errorTryAgain').onclick = () => {
+                errorModal.classList.add('hidden');
+                if (screenType === 'animated') plane.setUserTransform('none');
+                else plane.setUserMatrix(null);
+                document.getElementById('answerInput')?.focus();
+                window.matrixCells?.[0]?.focus();
+            };
+            document.getElementById('errorShowSolution').onclick = () => {
+                errorModal.classList.add('hidden');
+                if (screenType === 'animated') {
+                    document.getElementById('answerInput').value = currentQuestion.expectedOpenGL;
+                    plane.setUserTransform(currentQuestion.targetCSS);
+                } else {
+                    setMatrixToInputs(currentQuestion.targetMatrix);
+                    plane.setUserMatrix(currentQuestion.targetMatrix);
+                }
+                showToast('Solução preenchida. Estude e tente a próxima!', 'info');
+                setTimeout(() => nextQuestion(), 1500);
+            };
+            document.getElementById('errorSkip').onclick = () => {
+                errorModal.classList.add('hidden');
+                nextQuestion();
+            };
+        }
+
+        function showFeedback(type, title, message) {
+            instantFeedback.classList.remove('hidden');
+            instantFeedback.style.background = type === 'success' ? 'var(--successGreenSoft)' : 'var(--errorRedSoft)';
+            instantFeedback.style.borderColor = type === 'success' ? 'var(--successGreen)' : 'var(--errorRed)';
+            feedbackIcon.textContent = type === 'success' ? '✓' : '✕';
+            feedbackTitle.textContent = title;
+            feedbackMessage.textContent = message;
+        }
+
+        function nextQuestion() {
+            if (checkSessionEnd()) return;
+            const q = QuestionGenerator.generate(config);
+            loadQuestion(q);
+            updateStats();
+            updateProgress();
+        }
+
+        function checkSessionEnd() {
+            if (config.stopCriteria === 'questions' && session.questionsAnswered >= config.maxQuestions) {
+                endSession('questions');
+                return true;
+            }
+            if (config.stopCriteria === 'errors' && session.errors >= config.maxErrors) {
+                endSession('errors');
+                return true;
+            }
+            return false;
+        }
+
+        function endSession(reason) {
+            stopTimer();
+            session.endedAt = Date.now();
+            session.endReason = reason;
+            saveSession();
+            window.location.href = 'resultado.html';
+        }
+
+        function saveSession() {
+            sessionStorage.setItem('moveon_session_state', JSON.stringify(session));
+        }
+
+        function parseMatrixInput(str) {
+            const rows = str.trim().split('\n').map(r => r.trim().split(/\s+/).map(Number)).filter(r => r.length > 0);
+            if (rows.length === 3 && rows.every(r => r.length === 3)) return rows;
+            if (rows.length === 4 && rows.every(r => r.length === 4)) return rows.map(r => r.slice(0, 3));
+            return null;
+        }
+
+        // ===== EVENT LISTENERS =====
+        btnVerify.addEventListener('click', verifyAnswer);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                verifyAnswer();
+            }
+        });
+
+        btnHint.addEventListener('click', () => {
+            if (currentQuestion) {
+                hintContent.innerHTML = currentQuestion.hint;
+                hintBox.classList.remove('hidden');
+                hintBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+        btnCloseHint.addEventListener('click', () => hintBox.classList.add('hidden'));
+
+        btnSkip.addEventListener('click', () => {
+            session.history.push({
+                question: currentQuestion,
+                answer: '',
+                correct: false,
+                skipped: true,
+                time: Date.now()
+            });
+            saveSession();
+            nextQuestion();
+        });
+
+        btnEndSession.addEventListener('click', () => endSessionModal.classList.remove('hidden'));
+        document.getElementById('confirmEndSession').addEventListener('click', () => endSession('manual'));
+        document.getElementById('cancelEndSession').addEventListener('click', () => endSessionModal.classList.add('hidden'));
+
+        // Hamburger
+        document.getElementById('hamburgerBtn')?.addEventListener('click', () => {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        // Iniciar
+        startTimer();
+        const firstQuestion = QuestionGenerator.generate(config);
+        loadQuestion(firstQuestion);
+        updateStats();
+        updateProgress();
+    </script>
+</body>
+</html>

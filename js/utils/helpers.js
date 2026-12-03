@@ -39,7 +39,7 @@ function removeToast(toast) {
 
 /**
  * Parse de comandos OpenGL para CSS transform
- * @param {string} input - Ex: "translate(100%, 50%) rotate(45deg) scale(1.5)"
+ * @param {string} input - Ex: "translate(100%, 50%) rotate(45deg) scale(1.5) shear(0.5, 0.2)"
  * @returns {string} CSS transform string
  */
 export function parseOpenGL(input) {
@@ -49,7 +49,7 @@ export function parseOpenGL(input) {
     const transforms = [];
 
     // Regex para capturar funções
-    const fnRegex = /(translate|rotate|scale)\(([^)]+)\)/g;
+    const fnRegex = /(translate|rotate|scale|shear)\(([^)]+)\)/g;
     let match;
 
     while ((match = fnRegex.exec(cleaned)) !== null) {
@@ -72,6 +72,14 @@ export function parseOpenGL(input) {
                     transforms.push(`scale(${params[0]}, ${params[1]})`);
                 } else if (params.length === 1) {
                     transforms.push(`scale(${params[0]})`);
+                }
+                break;
+            case 'shear':
+                if (params.length >= 2) {
+                    // shear não é nativo CSS, converter para matrix
+                    const shx = parseFloat(params[0]);
+                    const shy = parseFloat(params[1]);
+                    transforms.push(`matrix(1, ${shy}, ${shx}, 1, 0, 0)`);
                 }
                 break;
         }
@@ -97,8 +105,26 @@ export function matrixToCSS(matrix) {
     const b = matrix[1][0], d = matrix[1][1], ty = matrix[1][2];
 
     // Decompor em scale, rotate, translate (simplificado)
-    // Para animação, usamos a matriz direta via transform: matrix()
-    return `matrix(${a.toFixed(4)}, ${b.toFixed(4)}, ${c.toFixed(4)}, ${d.toFixed(4)}, ${tx.toFixed(2)}, ${ty.toFixed(2)})`;
+    const sx = Math.sqrt(a * a + c * c);
+    const sy = Math.sqrt(b * b + d * d);
+    // CSS rotate é clockwise, mas matriz usa counter-clockwise (padrão matemático)
+    // Negar o ângulo para converter
+    const rotate = -Math.atan2(c, a) * 180 / Math.PI;
+
+    // Detectar se translação parece ser em % (valores pequenos < 10)
+    // No Move-on, translações 2D usam % relativo ao objeto
+    const usePercent = Math.abs(tx) < 10 && Math.abs(ty) < 10;
+    const txStr = usePercent ? (tx * 100).toFixed(0) + '%' : tx.toFixed(2);
+    const tyStr = usePercent ? (ty * 100).toFixed(0) + '%' : ty.toFixed(2);
+
+    // Construir transform string com funções separadas (mais legível)
+    const parts = [];
+    if (tx !== 0 || ty !== 0) parts.push(`translate(${txStr}, ${tyStr})`);
+    if (rotate !== 0) parts.push(`rotate(${rotate.toFixed(1)}deg)`);
+    if (sx !== 1 || sy !== 1) parts.push(`scale(${sx.toFixed(2)}, ${sy.toFixed(2)})`);
+    // Shear não é nativo CSS, seria matrix()
+
+    return parts.length > 0 ? parts.join(' ') : `matrix(${a.toFixed(4)}, ${b.toFixed(4)}, ${c.toFixed(4)}, ${d.toFixed(4)}, ${tx.toFixed(2)}, ${ty.toFixed(2)})`;
 }
 
 /**
@@ -118,29 +144,102 @@ export function compareTransforms(user, target, tolerance = 0.02) {
 
     if (u === t) return true;
 
-    // Se ambos são matrix(), comparar numericamente
-    if (u.startsWith('matrix(') && t.startsWith('matrix(')) {
+    // Se ambos são matrix(), comparar numericamente (suporta matrix e matrix3d)
+    if ((u.startsWith('matrix(') || u.startsWith('matrix3d(')) &&
+        (t.startsWith('matrix(') || t.startsWith('matrix3d('))) {
         const parseMatrix = s => s.match(/[-+]?\d*\.?\d+/g).map(Number);
         const um = parseMatrix(u);
         const tm = parseMatrix(t);
-        if (um.length === 6 && tm.length === 6) {
+        if (um.length === tm.length && (um.length === 6 || um.length === 16)) {
             return um.every((v, i) => Math.abs(v - tm[i]) < tolerance);
         }
+    }
+
+    // Se um é matrix e outro é funções, converter matrix para funções e comparar
+    if ((u.startsWith('matrix(') && !t.startsWith('matrix(')) ||
+        (!u.startsWith('matrix(') && t.startsWith('matrix('))) {
+        return compareMatrixToFunctions(u, t, tolerance);
     }
 
     // Comparar funções individuais
     return compareTransformFunctions(u, t, tolerance);
 }
 
+function compareMatrixToFunctions(matrixStr, funcStr, tolerance) {
+    // Parse matrix para componentes
+    const parseMatrix = s => s.match(/[-+]?\d*\.?\d+/g).map(Number);
+    const m = parseMatrix(matrixStr);
+
+    if (m.length === 6) {
+        // 2D matrix: [a, b, c, d, tx, ty]
+        const [a, b, c, d, tx, ty] = m;
+
+        // Extrair scale, rotate, translate da matriz
+        const sx = Math.sqrt(a * a + c * c);
+        const sy = Math.sqrt(b * b + d * d);
+        const rotate = Math.atan2(c, a) * 180 / Math.PI;
+
+        // Extrair funções do funcStr
+        const extract = (str) => {
+            const result = { translate: null, rotate: null, scale: null };
+            const fnRegex = /(translate|rotate|scale)\(([^)]+)\)/g;
+            let match;
+            while ((match = fnRegex.exec(str)) !== null) {
+                const [, fn, args] = match;
+                result[fn] = args.split(',').map(parseFloat);
+            }
+            return result;
+        };
+
+        const fns = extract(funcStr);
+
+        // Comparar
+        if (fns.translate) {
+            const [utx, uty] = fns.translate;
+            if (Math.abs(utx - tx) > tolerance * Math.max(1, Math.abs(tx))) return false;
+            if (Math.abs(uty - ty) > tolerance * Math.max(1, Math.abs(ty))) return false;
+        }
+        if (fns.rotate) {
+            const [urot] = fns.rotate;
+            // Normalizar ângulos
+            const normAngle = (a) => ((a + 180) % 360) - 180;
+            if (Math.abs(normAngle(urot) - normAngle(rotate)) > tolerance * 180) return false;
+        }
+        if (fns.scale) {
+            const [usx, usy] = fns.scale;
+            if (Math.abs(usx - sx) > tolerance * Math.max(1, Math.abs(sx))) return false;
+            if (Math.abs(usy - sy) > tolerance * Math.max(1, Math.abs(sy))) return false;
+        }
+        return true;
+    }
+
+    return false;
+}
+
 function compareTransformFunctions(u, t, tolerance) {
-    // Extrair translate, rotate, scale de cada
+    // Extrair translate, rotate, scale, shear de cada
     const extract = (str) => {
-        const result = { translate: null, rotate: null, scale: null };
-        const fnRegex = /(translate|rotate|scale)\(([^)]+)\)/g;
+        const result = { translate: null, rotate: null, scale: null, shear: null };
+        const fnRegex = /(translate|rotate|scale|shear|matrix)\(([^)]+)\)/g;
         let match;
         while ((match = fnRegex.exec(str)) !== null) {
             const [, fn, args] = match;
-            result[fn] = args.split(',').map(parseFloat);
+            if (fn === 'matrix') {
+                // matrix(a, b, c, d, tx, ty) - converter para componentes
+                const vals = args.split(',').map(parseFloat);
+                if (vals.length === 6) {
+                    const [a, b, c, d, tx, ty] = vals;
+                    result.translate = [tx, ty];
+                    const sx = Math.sqrt(a * a + c * c);
+                    const sy = Math.sqrt(b * b + d * d);
+                    result.scale = [sx, sy];
+                    result.rotate = [Math.atan2(c, a) * 180 / Math.PI];
+                    // Shear approximation
+                    result.shear = [b / sy, c / sx];
+                }
+            } else {
+                result[fn] = args.split(',').map(parseFloat);
+            }
         }
         return result;
     };
@@ -149,7 +248,7 @@ function compareTransformFunctions(u, t, tolerance) {
     const tFns = extract(t);
 
     // Verificar cada tipo
-    for (const key of ['translate', 'rotate', 'scale']) {
+    for (const key of ['translate', 'rotate', 'scale', 'shear']) {
         const uv = uFns[key];
         const tv = tFns[key];
 
@@ -159,8 +258,22 @@ function compareTransformFunctions(u, t, tolerance) {
         if (uv.length !== tv.length) return false;
 
         for (let i = 0; i < uv.length; i++) {
-            if (Math.abs(uv[i] - tv[i]) > tolerance * Math.max(1, Math.abs(tv[i]))) {
-                return false;
+            // Normalização especial para ângulos
+            if (key === 'rotate') {
+                const normAngle = (a) => {
+                    // Normalizar para [-180, 180]
+                    let n = a % 360;
+                    if (n <= -180) n += 360;
+                    if (n > 180) n -= 360;
+                    return n;
+                };
+                if (Math.abs(normAngle(uv[i]) - normAngle(tv[i])) > tolerance * 180) {
+                    return false;
+                }
+            } else {
+                if (Math.abs(uv[i] - tv[i]) > tolerance * Math.max(1, Math.abs(tv[i]))) {
+                    return false;
+                }
             }
         }
     }
@@ -230,4 +343,13 @@ export function shuffleArray(array) {
         [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
+}
+
+/**
+ * Escapa HTML para prevenir XSS
+ * @param {string} str
+ * @returns {string}
+ */
+export function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
 }
